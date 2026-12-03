@@ -55,9 +55,11 @@ export default function BBFieldBase(Props: IPropsBBFieldBase & IPropsBBBaseForm)
         autoComplete={getAutoComplete()}
         {...getErrorProps(fieldName, Props.error)}
         required={required}
-        // with register, react-hook-form owns the input state; without it, onChange and value apply
+        // Without register, a given onChange or value makes the input controlled for good (so a late value
+        // never flips it); neither leaves it uncontrolled so it can be typed into. With register, react-hook-form
+        // owns the input, and an explicit value is still written to the element.
         {...(!register && onChange ? { onChange: handleChange } : {})}
-        {...(!register && value !== undefined ? { value: getInputValue() } : {})}
+        {...((register ? value !== undefined : onChange || value !== undefined) ? { value: getInputValue() } : {})}
         {...register}
       />
     </InputWrapper>

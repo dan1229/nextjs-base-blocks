@@ -24,7 +24,7 @@ const classHelper = createClassHelper(styles, {
 /**
  * PROPS
  *
- * @param {(row: T) => React.Key=} getRowId - Identifies a row, so ticks survive new data objects. Without it, rows are matched by object
+ * @param {(row: T) => React.Key=} getRowId - Identifies a row, so ticks survive new data objects. Without it, rows are matched by their `id` field, or by position in `data`
  */
 export interface IPropsBBTable<T = IBBTableData> {
   data: T[];
@@ -88,7 +88,20 @@ const BBTable = <T extends IBBTableData = IBBTableData>(props: IPropsBBBase & IP
   // State for selection
   const [selectedRows, setSelectedRows] = useState<Set<unknown>>(new Set());
 
-  const rowId = (row: T): unknown => (getRowId ? getRowId(row) : row);
+  // A row's tick key: getRowId, else its `id` field, else its position in data (what 2.9.0 kept ticks by, so
+  // new row objects in the same order keep their ticks)
+  const dataPosition = useMemo(() => {
+    const positions = new Map<T, number>();
+    data.forEach((row, index) => {
+      if (!positions.has(row)) positions.set(row, index);
+    });
+    return positions;
+  }, [data]);
+  const rowId = (row: T): unknown => {
+    if (getRowId) return getRowId(row);
+    if (row.id !== undefined) return row.id;
+    return `position:${dataPosition.get(row)}`;
+  };
 
   // Get cell value using accessor
   const getCellValue = useMemo(() => {
@@ -178,14 +191,16 @@ const BBTable = <T extends IBBTableData = IBBTableData>(props: IPropsBBBase & IP
     setCurrentPage(1); // Reset to first page when filtering
   };
 
-  // Drop ticks for rows that are no longer in the data
+  // With getRowId, drop ticks for rows that are no longer in the data and tell the parent. Without it a
+  // tick can only be matched by id or position, so a missing row is simply not reported
   useEffect(() => {
-    setSelectedRows(prev => {
-      const present = new Set(data.map(rowId));
-      const next = new Set(Array.from(prev).filter(id => present.has(id)));
-      return next.size === prev.size ? prev : next;
-    });
-    // rowId only reads getRowId, which is the same identity rule for as long as data is
+    if (!getRowId || selectedRows.size === 0) return;
+    const present = new Set(data.map(getRowId));
+    const next = new Set(Array.from(selectedRows).filter(id => present.has(id as React.Key)));
+    if (next.size === selectedRows.size) return;
+    setSelectedRows(next);
+    onRowSelect?.(data.filter(r => next.has(getRowId(r))));
+    // only a change of data can make a tick stale
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 

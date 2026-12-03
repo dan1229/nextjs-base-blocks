@@ -247,6 +247,126 @@ describe('BBTable Component Tests', () => {
       cy.get('tbody input[type="checkbox"]:checked').should('have.length', 1);
     });
 
+    it('keeps ticks when data is replaced with new objects that have ids and no getRowId', () => {
+      const onRowSelect = cy.stub().as('onRowSelect');
+      const Harness = () => {
+        const [rows, setRows] = React.useState(twelve);
+        return (
+          <div>
+            <button onClick={() => setRows(twelve.map((r) => ({ ...r })).reverse())}>Refetch</button>
+            <BBTable data={rows} columns={cols} selectable onRowSelect={onRowSelect} />
+          </div>
+        );
+      };
+      cy.mount(<Harness />);
+      cy.get('tbody tr').eq(2).find('input[type="checkbox"]').click();
+      cy.contains('Refetch').click();
+      cy.contains('tbody tr', 'Row 3').find('input[type="checkbox"]').should('be.checked');
+      cy.get('tbody input[type="checkbox"]:checked').should('have.length', 1);
+      cy.then(() => {
+        expect(onRowSelect.callCount).to.equal(1);
+      });
+    });
+
+    it('keeps ticks by position when data is replaced with new objects that have no id', () => {
+      const plain = [{ name: 'A' }, { name: 'B' }, { name: 'C' }];
+      const plainCols: IBBTableColumn[] = [{ key: 'name', header: 'Name' }];
+      const Harness = () => {
+        const [rows, setRows] = React.useState(plain);
+        return (
+          <div>
+            <button onClick={() => setRows(plain.map((r) => ({ ...r })))}>Refetch</button>
+            <BBTable data={rows} columns={plainCols} selectable />
+          </div>
+        );
+      };
+      cy.mount(<Harness />);
+      cy.get('tbody tr').eq(1).find('input[type="checkbox"]').click();
+      cy.contains('Refetch').click();
+      cy.get('tbody tr').eq(1).find('input[type="checkbox"]').should('be.checked');
+      cy.get('tbody input[type="checkbox"]:checked').should('have.length', 1);
+    });
+
+    it('reports the right no-id row after sorting', () => {
+      const onRowSelect = cy.stub().as('onRowSelect');
+      const plain = [{ name: 'A' }, { name: 'B' }, { name: 'C' }];
+      cy.mount(<BBTable data={plain} columns={[{ key: 'name', header: 'Name', sortable: true }]} selectable onRowSelect={onRowSelect} />);
+      cy.get('th').contains('Name').click();
+      cy.get('th').contains('Name').click();
+      cy.get('tbody tr').first().find('input[type="checkbox"]').click();
+      cy.then(() => {
+        expect(onRowSelect.lastCall.args[0]).to.deep.equal([{ name: 'C' }]);
+      });
+    });
+
+    it('keeps a tick when the parent stores the selection and builds rows inline', () => {
+      const Harness = () => {
+        const [selected, setSelected] = React.useState<unknown[]>([]);
+        const items = twelve.slice(0, 3);
+        return (
+          <div>
+            <span data-cy="count">{selected.length}</span>
+            <BBTable
+              data={items.map((i) => ({ ...i, extra: 1 }))}
+              columns={cols}
+              selectable
+              onRowSelect={(rows) => setSelected(rows)}
+            />
+          </div>
+        );
+      };
+      cy.mount(<Harness />);
+      cy.get('tbody tr').eq(1).find('input[type="checkbox"]').click();
+      cy.get('[data-cy="count"]').should('have.text', '1');
+      cy.get('tbody tr').eq(1).find('input[type="checkbox"]').should('be.checked');
+    });
+
+    it('keeps a tick when the parent stores the selection and builds no-id rows inline', () => {
+      const Harness = () => {
+        const [selected, setSelected] = React.useState<unknown[]>([]);
+        return (
+          <div>
+            <span data-cy="count">{selected.length}</span>
+            <BBTable
+              data={['A', 'B', 'C'].map((name) => ({ name }))}
+              columns={[{ key: 'name', header: 'Name' }]}
+              selectable
+              onRowSelect={(rows) => setSelected(rows)}
+            />
+          </div>
+        );
+      };
+      cy.mount(<Harness />);
+      cy.get('tbody tr').eq(1).find('input[type="checkbox"]').click();
+      cy.get('[data-cy="count"]').should('have.text', '1');
+      cy.get('tbody tr').eq(1).find('input[type="checkbox"]').should('be.checked');
+    });
+
+    it('tells onRowSelect when a ticked row leaves the data', () => {
+      const onRowSelect = cy.stub().as('onRowSelect');
+      const Harness = () => {
+        const [rows, setRows] = React.useState(twelve);
+        return (
+          <div>
+            <button onClick={() => setRows(twelve.slice(1))}>Drop first</button>
+            <button onClick={() => setRows((r) => r.map((x) => ({ ...x })))}>Same rows</button>
+            <BBTable data={rows} columns={cols} selectable getRowId={(r) => r.id} onRowSelect={onRowSelect} />
+          </div>
+        );
+      };
+      cy.mount(<Harness />);
+      cy.get('tbody tr').first().find('input[type="checkbox"]').click();
+      cy.contains('Same rows').click();
+      cy.then(() => {
+        expect(onRowSelect.callCount).to.equal(1);
+      });
+      cy.contains('Drop first').click();
+      cy.then(() => {
+        expect(onRowSelect.callCount).to.equal(2);
+        expect(onRowSelect.lastCall.args[0]).to.deep.equal([]);
+      });
+    });
+
     it('labels the tick boxes', () => {
       cy.mount(<BBTable data={twelve} columns={cols} selectable />);
       cy.get('thead input[type="checkbox"]').should('have.attr', 'aria-label', 'Select all rows on this page');
