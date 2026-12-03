@@ -28,6 +28,18 @@ $secondary-dark-color: var(--secondary-dark-color, #{colors.$secondary-dark});
 $secondary-text-color: var(--button-secondary-text-color, #{$white});
 $accent-text-color: var(--button-accent-text-color, #{$white});
 
+// Text on the filled danger, success, warning and info buttons: at rest, then
+// hovered (the hover label follows the rest one unless set). Unset, white (as
+// on 2.9.0). Set them to a dark value where white does not read on the fill.
+$danger-text-color: var(--button-danger-text-color, #{$white});
+$danger-hover-text-color: var(--button-danger-hover-text-color, #{$danger-text-color});
+$success-text-color: var(--button-success-text-color, #{$white});
+$success-hover-text-color: var(--button-success-hover-text-color, #{$success-text-color});
+$warning-text-color: var(--button-warning-text-color, #{$white});
+$warning-hover-text-color: var(--button-warning-hover-text-color, #{$warning-text-color});
+$info-text-color: var(--button-info-text-color, #{$white});
+$info-hover-text-color: var(--button-info-hover-text-color, #{$info-text-color});
+
 $accent-color: var(--accent-color, #{colors.$accent});
 $accent-light-color: var(--accent-light-color, #{colors.$accent-light});
 $accent-dark-color: var(--accent-dark-color, #{colors.$accent-dark});
@@ -343,14 +355,14 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 .danger {
   background-color: $danger-color;
   border: 1px solid $danger-color;
-  color: $white;
+  color: $danger-text-color;
 
   &:hover {
-    color: $white;
+    color: $danger-hover-text-color;
     background-color: $danger-light-color;
 
     * {
-      color: $white;
+      color: $danger-hover-text-color;
     }
   }
 
@@ -376,14 +388,14 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 .success {
   background-color: $success-color;
   border: 1px solid $success-color;
-  color: $white;
+  color: $success-text-color;
 
   &:hover {
-    color: $white;
+    color: $success-hover-text-color;
     background-color: $success-light-color;
 
     * {
-      color: $white;
+      color: $success-hover-text-color;
     }
   }
 
@@ -409,14 +421,14 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 .warning {
   background-color: $warning-color;
   border: 1px solid $warning-color;
-  color: $white;
+  color: $warning-text-color;
 
   &:hover {
-    color: $white;
+    color: $warning-hover-text-color;
     background-color: $warning-light-color;
 
     * {
-      color: $white;
+      color: $warning-hover-text-color;
     }
   }
 
@@ -442,14 +454,14 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 .info {
   background-color: $info-color;
   border: 1px solid $info-color;
-  color: $white;
+  color: $info-text-color;
 
   &:hover {
-    color: $white;
+    color: $info-hover-text-color;
     background-color: $info-light-color;
 
     * {
-      color: $white;
+      color: $info-hover-text-color;
     }
   }
 

@@ -49,6 +49,7 @@ describe('BBFieldText', () => {
 
   it('has no required marker by default', () => {
     cy.mount(<BBFieldText fieldName="name" label="Name" />);
+    cy.get('label').should('contain.text', 'Name');
     cy.get('label span').should('not.exist');
   });
 

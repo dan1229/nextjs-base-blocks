@@ -1,6 +1,7 @@
 @use 'sass:color';
 @use 'sass:list';
 @use 'sass:math';
+@use 'sass:meta';
 
 // CONTRAST
 // WCAG 2 contrast maths, worked out when the stylesheet is built.
@@ -15,8 +16,21 @@
   @return math.pow(math.div($c + 0.055, 1.055), 2.4);
 }
 
-// Relative luminance, 0 (black) to 1 (white).
+// A colour the maths can read: sass colour, fully opaque. A transparent
+// colour has no one contrast, so it is refused instead of read as black.
+@function _check($color) {
+  @if meta.type-of($color) != 'color' {
+    @error 'contrast: #{meta.inspect($color)} is not a colour (a var(--x) cannot be measured when the stylesheet is built).';
+  }
+  @if color.channel($color, 'alpha') < 1 {
+    @error 'contrast: #{meta.inspect($color)} is transparent. Give an opaque colour: contrast cannot be measured through transparency.';
+  }
+  @return $color;
+}
+
+// Relative luminance, 0 (black) to 1 (white). Opaque colours only.
 @function luminance($color) {
+  $color: _check($color);
   $r: _channel(color.channel($color, 'red', $space: rgb));
   $g: _channel(color.channel($color, 'green', $space: rgb));
   $b: _channel(color.channel($color, 'blue', $space: rgb));
@@ -38,9 +52,17 @@
   @return $light;
 }
 
-// $color moved darker (on light backgrounds) or lighter (on dark ones), in
-// small steps, until it reaches $target against every background in the
-// list. Stops at black or white if it cannot.
+// The same colour with each channel rounded to a whole number, so it is
+// written out the same way (a hex code) by every sass version.
+@function _whole($color) {
+  $rgb: color.to-space($color, rgb);
+  @return rgb(
+    math.round(color.channel($rgb, 'red', $space: rgb)),
+    math.round(color.channel($rgb, 'green', $space: rgb)),
+    math.round(color.channel($rgb, 'blue', $space: rgb))
+  );
+}
+
 @function _lowest-contrast($color, $backgrounds) {
   $lowest: 21;
   @each $bg in $backgrounds {
@@ -49,16 +71,62 @@
   @return $lowest;
 }
 
+// $color moved one way in small steps ($step is +2% lighter or -2% darker)
+// until it reaches $target against every background, or hits black or white.
+// Returns the last colour it tried, rounded to whole channels.
+@function _walk($color, $backgrounds, $target, $step) {
+  $shade: $color;
+  @while _lowest-contrast(_whole($shade), $backgrounds) < $target {
+    $l: color.channel($shade, 'lightness', $space: hsl);
+    @if ($step > 0 and $l >= 100%) or ($step < 0 and $l <= 0%) {
+      @return _whole($shade);
+    }
+    $shade: color.change($shade, $lightness: math.clamp(0%, $l + $step, 100%));
+  }
+  @return _whole($shade);
+}
+
+// $color moved darker (on light backgrounds) or lighter (on dark ones), in
+// small steps, until it reaches $target against every background in the
+// list. It keeps its hue and comes back as a hex code. Backgrounds are
+// opaque colours; the list may be one colour with a trailing comma.
+//
+// The direction away from the first background is tried first, then the
+// other, so a result that satisfies every background is found when one
+// exists. When none does:
+//  - backgrounds that are all light, or all dark, get the nearest it could
+//    reach (black or white at the most); check the ratio if it matters;
+//  - a light and a dark background together cannot be satisfied, and that
+//    stops the build with a message.
 @function readable-shade($color, $backgrounds, $target: 4.5) {
+  $color: _check($color);
+  @each $bg in $backgrounds {
+    $bg: _check($bg);
+  }
+  $first: list.nth($backgrounds, 1);
   $step: 2%;
-  @if luminance(list.nth($backgrounds, 1)) > 0.5 {
+  @if luminance($first) > 0.5 {
     $step: -2%;
   }
-  $shade: $color;
-  $i: 0;
-  @while $i < 50 and _lowest-contrast($shade, $backgrounds) < $target {
-    $shade: color.adjust($shade, $lightness: $step);
-    $i: $i + 1;
+  $best: _walk($color, $backgrounds, $target, $step);
+  @if _lowest-contrast($best, $backgrounds) >= $target {
+    @return $best;
   }
-  @return $shade;
+  $other: _walk($color, $backgrounds, $target, -$step);
+  @if _lowest-contrast($other, $backgrounds) >= $target {
+    @return $other;
+  }
+  $light: false;
+  $dark: false;
+  @each $bg in $backgrounds {
+    @if luminance($bg) > 0.5 {
+      $light: true;
+    } @else {
+      $dark: true;
+    }
+  }
+  @if $light and $dark {
+    @error 'contrast: no shade of #{$color} reaches #{$target}:1 against both light and dark backgrounds (#{$backgrounds}). Use backgrounds that are all light or all dark.';
+  }
+  @return $best;
 }

@@ -56,6 +56,7 @@ describe('BBFieldSelectMultiple', () => {
 
   it('has no required marker by default', () => {
     cy.mount(<Harness />);
+    cy.get('label').should('contain.text', 'Letters');
     cy.get('label span').should('not.exist');
   });
 
@@ -89,6 +90,7 @@ describe('BBFieldSelectMultiple', () => {
   it('starts on selectedInitial and follows the form value', () => {
     const onWatch = cy.stub().as('onWatch');
     cy.mount(<Harness selectedInitial={['b']} onWatch={onWatch} />);
+    labelCount('Beta').should('have.length', 2);
     cy.contains('No options selected').should('not.exist');
     choose('Alpha');
     cy.get('@onWatch').should('have.been.calledWith', ['b', 'a']);

@@ -49,6 +49,7 @@ describe('BBFieldBase', () => {
 
   it('has no required marker by default', () => {
     cy.mount(<BBFieldBase type="number" fieldName="qty" label="Quantity" />);
+    cy.get('label').should('contain.text', 'Quantity');
     cy.get('label span').should('not.exist');
   });
 
@@ -60,6 +61,7 @@ describe('BBFieldBase', () => {
 
   it('has no error text or aria-invalid without an error', () => {
     cy.mount(<BBFieldBase type="number" fieldName="qty" label="Quantity" />);
+    cy.get('input#qty').should('exist');
     cy.get('[role="alert"]').should('not.exist');
     cy.get('input#qty').should('not.have.attr', 'aria-invalid');
   });

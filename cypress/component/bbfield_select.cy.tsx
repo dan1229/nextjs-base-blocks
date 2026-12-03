@@ -34,6 +34,7 @@ describe('BBFieldSelect', () => {
 
   it('has no required marker by default', () => {
     cy.mount(<BBFieldSelect fieldName="letter" label="Letter" options={options} />);
+    cy.get('label').should('contain.text', 'Letter');
     cy.get('label span').should('not.exist');
   });
 

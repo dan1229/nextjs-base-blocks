@@ -197,6 +197,8 @@ html,
   --button-primary-text-color: #fff; // Text/icon color for the filled primary button. Defaults to white; set to a dark value when the primary color is light.
   --button-secondary-text-color: #fff; // Text on the filled secondary button. Unset, white.
   --button-accent-text-color: #fff; // Text on the filled accent button. Unset, white.
+  --button-danger-text-color: #fff; // Text on the filled danger, success, warning and info buttons, at rest. Unset, white (it does not read on a light success, warning or info fill; set a dark value there).
+  --button-danger-hover-text-color: #fff; // The same buttons hovered. Unset, it follows the matching --button-*-text-color, so white. Success, warning and info have the same pair.
   --button-inverse-background-color: #fff; // Fill of the inverse-* buttons. Unset, white; set it so they sit on a dark card.
   // bb card
   --card-background-default-color: rgb(250, 250, 250);
@@ -255,7 +257,7 @@ html,
   --tooltip-arrow-size: 4px;
   // bb form components
   --form-input-bg: var(--bg-color);
-  --form-input-border-color: var(--grey-darkest); // 3:1 or more against the field and the card
+  --form-input-border-color: var(--secondary-color); // Unset, it is --form-input-focus-color, which is the secondary colour. Suggestion: a value with 3:1 or more against the field and the card, such as var(--grey-darkest) with the template's colours
   --form-input-color: var(--text-color-default);
   --form-input-focus-color: var(--secondary-color);
   --form-input-focus-bg: var(--bg-color);
@@ -278,10 +280,10 @@ html,
   --table-row-selected-bg: var(--accent-color);
   // bb text
   --text-color-default: rgb(24, 24, 24);
-  --text-color-primary: #5a65ff; // Text in a brand colour: links, and BBText with color primary, secondary or accent. Unset, it is the brand colour itself; set it to a shade that reads on your background.
-  --text-color-secondary: #45b689; // as --text-color-primary, for secondary
-  --text-color-accent: #FF6B6C; // as --text-color-primary, for accent
-  --text-color-grey-light: #6b7585; // BBText with color grey_light. Unset, it is --grey-lightest; set it to a shade that reads on your background.
+  --text-color-primary: var(--primary-color); // Text in the brand colour. Read by BBText with color primary and by the inverse-primary button label. BBLink is BBText (default color secondary), so it reads --text-color-secondary. A plain <a>, the navbar items and anything reading --primary-color directly do not read it. Unset, it is the brand colour itself; set it to a shade that reads on your background, and set it again in your dark theme block (a light-theme value stays in dark mode).
+  --text-color-secondary: var(--secondary-color); // as --text-color-primary, for BBText color secondary (and BBLink) and the inverse-secondary button label
+  --text-color-accent: var(--accent-color); // as --text-color-primary, for BBText color accent and the inverse-accent button label
+  --text-color-grey-light: var(--grey-lightest); // BBText with color grey_light. Unset, it is --grey-lightest; set it to a shade that reads on your background.
   --text-size-xs: 0.5rem;
   --text-size-s: 0.75rem;
   --text-size-m: 1rem;
@@ -314,6 +316,12 @@ It is recommended to copy and paste this whole block into your `globals.scss` fi
 #### Readable colours
 
 `src/styles/_contrast.scss` works out contrast when your stylesheet is built. `contrast-ratio($a, $b)` gives the ratio (body text needs 4.5). `on-color($fill, $dark, $light)` picks whichever of two text colours reads better on a fill. `readable-shade($color, $backgrounds)` darkens or lightens a colour until it reaches 4.5 against every background in the list. Load it by its path: `@use '<path to base_blocks>/src/styles/contrast';`.
+
+- `readable-shade` keeps the colour's hue and returns it as `rgb(r, g, b)` with whole numbers, the same text on every sass version.
+- Colours must be opaque and real colours. A transparent or semi-transparent colour, or a `var(--x)`, stops the build with a message naming it.
+- Give the backgrounds as a list, with a trailing comma for one: `readable-shade($color, ($page,))`.
+- It tries the direction away from the first background, then the other, so the result satisfies every background whenever any shade can. If none can: backgrounds that are all light (or all dark) get the nearest it reached, black or white at the most, so check the ratio if it matters; a light and a dark background together stop the build with a message.
+- `npm run test:contrast` checks this file against known answers (it also runs in `npm run lint`).
 
 #### Responsive Breakpoints & SCSS Mixins
 

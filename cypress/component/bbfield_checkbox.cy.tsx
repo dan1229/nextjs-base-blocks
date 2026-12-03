@@ -28,6 +28,7 @@ describe('BBFieldCheckbox', () => {
 
   it('has no required marker by default', () => {
     cy.mount(<BBFieldCheckbox fieldName="agree" label="I agree" />);
+    cy.get('label').should('contain.text', 'I agree');
     cy.get('label span').should('not.exist');
   });
 
@@ -59,7 +60,7 @@ describe('BBFieldCheckbox', () => {
     });
   });
 
-  it('works controlled: calls onChange when ticked', () => {
+  it('calls onChange once when ticked', () => {
     const onChange = cy.stub().as('onChange');
     cy.mount(<BBFieldCheckbox fieldName="agree" label="I agree" value="yes" onChange={onChange} />);
     cy.get('input#agree').check();

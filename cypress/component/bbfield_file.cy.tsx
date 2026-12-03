@@ -30,6 +30,7 @@ describe('BBFieldFile', () => {
 
   it('has no required marker by default', () => {
     cy.mount(<BBFieldFile fieldName="doc" label="Document" />);
+    cy.get('label').should('contain.text', 'Document');
     cy.get('label span').should('not.exist');
   });
 

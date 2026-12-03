@@ -40,6 +40,7 @@ describe('BBFieldSelectCard', () => {
 
   it('has no required marker by default', () => {
     cy.mount(<Harness />);
+    cy.get('label').should('contain.text', 'Letter');
     cy.get('label span').should('not.exist');
   });
 
@@ -67,6 +68,12 @@ describe('BBFieldSelectCard', () => {
     cy.contains('Beta').click();
     cy.contains('Selected: Beta').should('exist');
     cy.get('@onWatch').should('have.been.calledWith', 'b');
+  });
+
+  it('shows the Options title and the Selected line by default', () => {
+    cy.mount(<Harness selectedInitial="a" />);
+    cy.contains('Options').should('exist');
+    cy.contains('Selected: Alpha').should('exist');
   });
 
   it('hides the Options title and the Selected line when asked', () => {
