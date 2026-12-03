@@ -79,6 +79,103 @@ describe('BBModal Component Tests', () => {
       cy.get('@last').should('have.focus');
     });
 
+    it('keeps focus in the dialog when loading swaps out the focused button', () => {
+      const onDismiss = cy.stub().as('onDismiss');
+      const Harness = () => {
+        const [loading, setLoading] = React.useState(false);
+        return (
+          <BBModal title="Loading" onDismiss={onDismiss} onConfirm={() => setLoading(true)} loading={loading}>
+            <div>Inside</div>
+          </BBModal>
+        );
+      };
+      cy.mount(<Harness />);
+      cy.contains('button', 'Confirm').focus().click();
+      cy.contains('button', 'Confirm').should('not.exist');
+      cy.focused().should('have.attr', 'role', 'dialog');
+      cy.focused().trigger('keydown', { key: 'Tab' });
+      cy.focused().should('have.attr', 'role', 'dialog');
+      cy.focused().trigger('keydown', { key: 'Escape' });
+      cy.get('@onDismiss').should('have.been.calledOnce');
+    });
+
+    it('closes on Escape and traps Tab wherever focus is while open', () => {
+      const onDismiss = cy.stub().as('onDismiss');
+      cy.mount(<BBModal {...defaultProps} onDismiss={onDismiss} onConfirm={() => {}} />);
+      cy.document().then((doc) => (doc.activeElement as HTMLElement).blur());
+      cy.focused().should('not.exist');
+      cy.get('body').trigger('keydown', { key: 'Tab' });
+      cy.get('[role="dialog"]').find('button').first().should('have.focus');
+      cy.document().then((doc) => (doc.activeElement as HTMLElement).blur());
+      cy.get('body').trigger('keydown', { key: 'Escape' });
+      cy.get('@onDismiss').should('have.been.calledOnce');
+    });
+
+    it('skips hidden and display:none elements when trapping Tab', () => {
+      cy.mount(
+        <BBModal
+          {...defaultProps}
+          onDismiss={() => {}}
+          onConfirm={() => {}}
+          extraFooter={
+            <>
+              <input type="hidden" name="h" />
+              <button id="gone" style={{ display: 'none' }}>
+                gone
+              </button>
+              <button id="invisible" style={{ visibility: 'hidden' }}>
+                invisible
+              </button>
+            </>
+          }
+        />
+      );
+      cy.get('[role="dialog"] button').first().as('first');
+      cy.contains('button', 'Confirm').focus().trigger('keydown', { key: 'Tab' });
+      cy.get('@first').should('have.focus');
+    });
+
+    it('lets only the top-most of nested modals trap and dismiss', () => {
+      const outer = cy.stub().as('outer');
+      const inner = cy.stub().as('inner');
+      cy.mount(
+        <BBModal title="Outer" onDismiss={outer}>
+          <BBModal title="Inner" onDismiss={inner}>
+            <div>Inner body</div>
+          </BBModal>
+        </BBModal>
+      );
+      cy.contains('[role="dialog"]', 'Inner body').as('innerDialog');
+      // the inner close button is the only thing the inner dialog can focus
+      cy.get('@innerDialog').find('button').focus().trigger('keydown', { key: 'Tab' });
+      cy.get('@innerDialog').find('button').should('have.focus');
+      cy.get('@innerDialog').find('button').trigger('keydown', { key: 'Escape' });
+      cy.get('@inner').should('have.been.calledOnce');
+      cy.get('@outer').should('not.have.been.called');
+    });
+
+    it('does not take focus from a child that asked for it, and still restores the opener', () => {
+      const Harness = () => {
+        const [open, setOpen] = React.useState(false);
+        return (
+          <div>
+            <button onClick={() => setOpen(true)}>Open</button>
+            {open && (
+              <BBModal title="Auto" onDismiss={() => setOpen(false)}>
+                <input id="auto" autoFocus />
+              </BBModal>
+            )}
+          </div>
+        );
+      };
+      cy.mount(<Harness />);
+      cy.contains('button', 'Open').focus().click();
+      cy.get('#auto').should('have.focus');
+      cy.get('#auto').trigger('keydown', { key: 'Escape' });
+      cy.get('[role="dialog"]').should('not.exist');
+      cy.focused().should('contain', 'Open');
+    });
+
     it('names the close button', () => {
       cy.mount(<BBModal {...defaultProps} onDismiss={() => {}} />);
       cy.get('button[aria-label="Close"]').should('exist');

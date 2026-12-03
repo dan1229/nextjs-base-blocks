@@ -46,7 +46,11 @@ export default function BBTooltip(Props: IPropsBBTooltip): React.ReactElement {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setIsVisible(false);
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') setIsVisible(false);
+        // consume Escape only when there is something to close, so a modal around it keeps its own
+        if (e.key === 'Escape' && isVisible) {
+          e.stopPropagation();
+          setIsVisible(false);
+        }
       }}
     >
       {/* actual button displayed */}

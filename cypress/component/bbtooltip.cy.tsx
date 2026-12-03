@@ -1,3 +1,4 @@
+import BBModal from '../../src/bbmodal';
 import BBTooltip from '../../src/bbtooltip';
 import type { IPropsBBTooltip } from '../../src/bbtooltip';
 import { testResponsiveViewports } from '../support/test-helpers';
@@ -62,18 +63,26 @@ describe('BBTooltip Component Tests', () => {
 
   describe('Interactive Behavior', () => {
     it('shows tooltip on focus for accessibility', () => {
-      // Note: Current BBTooltip implementation doesn't handle focus events
-      // This test verifies the trigger button exists
       cy.mount(<BBTooltip {...defaultProps} />);
-      cy.get('button').should('exist');
-      // Tooltip shows on mouse hover instead
-      cy.get('div').first().trigger('mouseenter');
-      cy.contains('This is a tooltip').should('exist');
+      cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'true');
+      cy.get('button').focus();
+      cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'false');
     });
 
     it('hides tooltip on blur', () => {
-      // Note: Current BBTooltip implementation doesn't handle focus events
-      // This test verifies mouse leave behavior
+      cy.mount(
+        <div>
+          <BBTooltip {...defaultProps} />
+          <button id="elsewhere">Elsewhere</button>
+        </div>
+      );
+      cy.get('button').first().focus();
+      cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'false');
+      cy.get('#elsewhere').focus();
+      cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'true');
+    });
+
+    it('hides tooltip on mouse leave', () => {
       cy.mount(<BBTooltip {...defaultProps} />);
       cy.get('div').first().trigger('mouseenter');
       cy.contains('This is a tooltip').should('exist');
@@ -113,9 +122,45 @@ describe('BBTooltip Component Tests', () => {
     });
 
     it('opens on tap', () => {
+      // a tap on Safari does not focus the button, so the click handler alone has to open it
       cy.mount(<BBTooltip {...defaultProps} />);
+      cy.get('button').then(($b) => {
+        $b[0].addEventListener('mousedown', (e) => e.preventDefault());
+      });
       cy.get('button').click();
+      cy.get('button').should('not.have.focus');
       cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'false');
+    });
+
+    it('consumes its own Escape only when open', () => {
+      const onKeyDown = cy.stub().as('parentKey');
+      cy.mount(
+        <div onKeyDown={onKeyDown}>
+          <BBTooltip {...defaultProps} />
+        </div>
+      );
+      cy.get('button').focus();
+      cy.get('button').trigger('keydown', { key: 'Escape' });
+      cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'true');
+      cy.get('@parentKey').should('not.have.been.called');
+      cy.get('button').trigger('keydown', { key: 'Escape' });
+      cy.get('@parentKey').should('have.been.calledOnce');
+    });
+
+    it('does not close a modal around it when Escape closes the tooltip', () => {
+      const onDismiss = cy.stub().as('onDismiss');
+      cy.mount(
+        <BBModal title="Holder" onDismiss={onDismiss}>
+          <BBTooltip {...defaultProps} />
+        </BBModal>
+      );
+      cy.contains('[role="dialog"] button', 'Hover me').focus();
+      cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'false');
+      cy.contains('[role="dialog"] button', 'Hover me').trigger('keydown', { key: 'Escape' });
+      cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'true');
+      cy.get('@onDismiss').should('not.have.been.called');
+      cy.contains('[role="dialog"] button', 'Hover me').trigger('keydown', { key: 'Escape' });
+      cy.get('@onDismiss').should('have.been.calledOnce');
     });
 
     it('names a trigger with no text', () => {
