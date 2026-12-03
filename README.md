@@ -120,6 +120,12 @@ As well as the following 'Form Components':
 
 Also including a number of form helper functions and components.
 
+**Component notes**
+
+- `BBButton` takes `ariaLabel` (`@param {string=} ariaLabel - Accessible name, for a button that shows only an icon`) and `ariaDescribedBy` (`@param {string=} ariaDescribedBy - Id of the element that describes this button`).
+- `BBModal`: The dialog takes focus when it opens and keeps Tab inside it. Escape closes it the same way as its close button, and focus goes back where it was.
+- `BBTooltip`: The tooltip opens on hover, on keyboard focus and on tap, and Escape closes it.
+
 **Form Components Sizing**: All form components support `sm`, `md`, and `lg` sizing options that maintain proper proportional dimensions. The checkbox sizing system uses SCSS mixins to ensure consistent visual scaling across all size variants.
 
 ### SCSS Variables

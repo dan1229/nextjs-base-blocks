@@ -1,3 +1,4 @@
+import React from 'react';
 import BBModal from '../../src/bbmodal';
 import type { IPropsBBModal } from '../../src/bbmodal';
 import { testResponsiveViewports } from '../support/test-helpers';
@@ -32,6 +33,77 @@ describe('BBModal Component Tests', () => {
       cy.contains('Modal Content').should('exist');
       cy.get('button').contains('Confirm').click();
       cy.get('@onConfirm').should('have.been.called');
+    });
+  });
+
+  describe('Keyboard and screen reader', () => {
+    it('is a labelled modal dialog', () => {
+      cy.mount(<BBModal {...defaultProps} />);
+      cy.get('[role="dialog"][aria-modal="true"]')
+        .invoke('attr', 'aria-labelledby')
+        .then((id) => {
+          cy.get(`[id="${id}"]`).should('contain.text', 'Test Modal');
+        });
+    });
+
+    it('moves focus into the dialog when it opens', () => {
+      cy.mount(<BBModal {...defaultProps} />);
+      cy.focused().should('have.attr', 'role', 'dialog');
+    });
+
+    it('closes on Escape', () => {
+      const onDismiss = cy.stub().as('onDismiss');
+      cy.mount(<BBModal {...defaultProps} onDismiss={onDismiss} />);
+      cy.focused().trigger('keydown', { key: 'Escape' });
+      cy.get('@onDismiss').should('have.been.calledOnce');
+    });
+
+    it('asks first on Escape when confirmCancel is set', () => {
+      const onDismiss = cy.stub().as('onDismiss');
+      cy.mount(<BBModal {...defaultProps} onDismiss={onDismiss} confirmCancel />);
+      cy.window().then((win) => {
+        cy.stub(win, 'confirm').returns(false).as('confirm');
+      });
+      cy.focused().trigger('keydown', { key: 'Escape' });
+      cy.get('@confirm').should('have.been.calledOnce');
+      cy.get('@onDismiss').should('not.have.been.called');
+    });
+
+    it('keeps Tab inside the dialog', () => {
+      cy.mount(<BBModal {...defaultProps} onDismiss={() => {}} onConfirm={() => {}} showButtonCancel />);
+      cy.get('[role="dialog"] button').first().as('first');
+      cy.get('[role="dialog"] button').last().as('last');
+      cy.get('@last').focus().trigger('keydown', { key: 'Tab' });
+      cy.get('@first').should('have.focus');
+      cy.get('@first').trigger('keydown', { key: 'Tab', shiftKey: true });
+      cy.get('@last').should('have.focus');
+    });
+
+    it('names the close button', () => {
+      cy.mount(<BBModal {...defaultProps} onDismiss={() => {}} />);
+      cy.get('button[aria-label="Close"]').should('exist');
+    });
+
+    it('gives focus back to what opened it', () => {
+      const Harness = () => {
+        const [open, setOpen] = React.useState(false);
+        return (
+          <div>
+            <button onClick={() => setOpen(true)}>Open</button>
+            {open && (
+              <BBModal title="Harness" onDismiss={() => setOpen(false)}>
+                <div>Inside</div>
+              </BBModal>
+            )}
+          </div>
+        );
+      };
+      cy.mount(<Harness />);
+      cy.contains('button', 'Open').click();
+      cy.focused().should('have.attr', 'role', 'dialog');
+      cy.focused().trigger('keydown', { key: 'Escape' });
+      cy.get('[role="dialog"]').should('not.exist');
+      cy.focused().should('contain', 'Open');
     });
   });
 

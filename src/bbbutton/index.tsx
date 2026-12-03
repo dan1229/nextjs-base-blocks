@@ -51,6 +51,8 @@ interface IPropsBBButtonIcon {
  * @param {string=} helperTextOnHover - The helper text to display on hover
  * @param {string=} classNameHelperText - Extra class name for the helper text
  * @param {boolean=} noBorder - Whether to remove the border of the button
+ * @param {string=} ariaLabel - Accessible name, for a button that shows only an icon
+ * @param {string=} ariaDescribedBy - Id of the element that describes this button
  */
 export interface IPropsBBButton {
   text?: string;
@@ -72,6 +74,8 @@ export interface IPropsBBButton {
   helperTextOnHover?: string;
   classNameHelperText?: string;
   noBorder?: boolean;
+  ariaLabel?: string;
+  ariaDescribedBy?: string;
 }
 
 /**
@@ -96,6 +100,8 @@ export default function BBButton(Props: IPropsBBButton): React.ReactElement {
     helperTextOnHover,
     classNameHelperText,
     noBorder = false,
+    ariaLabel,
+    ariaDescribedBy,
   } = Props;
 
   // set button disabling if appropriate
@@ -232,6 +238,8 @@ export default function BBButton(Props: IPropsBBButton): React.ReactElement {
         className={classNames(baseClassNames, styles.link)}
         target={openInNewTab ? '_blank' : '_self'}
         rel={openInNewTab ? 'noreferrer noopener' : undefined}
+        aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
       >
         {mainComponent}
       </Link>
@@ -246,6 +254,8 @@ export default function BBButton(Props: IPropsBBButton): React.ReactElement {
       type={type}
       form={idForm}
       disabled={disabledRes}
+      aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
       onClick={disabledRes ? undefined : (event) => onClick?.(event)}
     >
       {mainComponent}

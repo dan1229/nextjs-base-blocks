@@ -63,7 +63,7 @@ describe('BBTooltip Component Tests', () => {
   describe('Interactive Behavior', () => {
     it('shows tooltip on focus for accessibility', () => {
       // Note: Current BBTooltip implementation doesn't handle focus events
-      // This test verifies the button exists even if disabled
+      // This test verifies the trigger button exists
       cy.mount(<BBTooltip {...defaultProps} />);
       cy.get('button').should('exist');
       // Tooltip shows on mouse hover instead
@@ -80,6 +80,47 @@ describe('BBTooltip Component Tests', () => {
       cy.get('div').first().trigger('mouseleave');
       cy.wait(300); // Wait for CSS transition
       cy.get('div').contains('This is a tooltip').parent().should('not.have.class', 'visible');
+    });
+  });
+
+  describe('Keyboard and screen reader', () => {
+    it('lets the trigger take focus', () => {
+      cy.mount(<BBTooltip {...defaultProps} />);
+      cy.get('button').should('not.be.disabled');
+    });
+
+    it('opens on keyboard focus', () => {
+      cy.mount(<BBTooltip {...defaultProps} />);
+      cy.get('button').focus();
+      cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'false');
+    });
+
+    it('closes on Escape', () => {
+      cy.mount(<BBTooltip {...defaultProps} />);
+      cy.get('button').focus();
+      cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'false');
+      cy.get('button').trigger('keydown', { key: 'Escape' });
+      cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'true');
+    });
+
+    it('describes the trigger', () => {
+      cy.mount(<BBTooltip {...defaultProps} />);
+      cy.get('[role="tooltip"]')
+        .invoke('attr', 'id')
+        .then((id) => {
+          cy.get('button').should('have.attr', 'aria-describedby', id);
+        });
+    });
+
+    it('opens on tap', () => {
+      cy.mount(<BBTooltip {...defaultProps} />);
+      cy.get('button').click();
+      cy.get('[role="tooltip"]').should('have.attr', 'aria-hidden', 'false');
+    });
+
+    it('names a trigger with no text', () => {
+      cy.mount(<BBTooltip content="Tip" />);
+      cy.get('button').should('have.attr', 'aria-label', 'More information');
     });
   });
 

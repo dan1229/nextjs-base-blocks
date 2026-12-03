@@ -1,3 +1,5 @@
+'use client';
+
 import classnames from 'classnames';
 import React from 'react';
 import { AiOutlineClose } from 'react-icons/ai';
@@ -15,7 +17,7 @@ import type { TBBCardColorBorder, TBBModalWidth, TBBTextSize } from '../types';
  * @param {React.ReactNode} children - The text to display
  * @param {string} title - The title of the modal
  * @param {(args?: unknown) => void=} onDismiss - The function to call when the modal is dismissed
- * @param {string=} textCancel - The text to display on the cancel button
+ * @param {string=} textDismiss - The text to display on the cancel button
  * @param {(args?: unknown) => void=} onConfirm - The function to call when the modal is confirmed
  * @param {string=} textConfirm - The text to display on the confirm button
  * @param {React.ReactNode=} extraFooter - Extra footer content
@@ -79,6 +81,50 @@ export default function BBModal(Props: IPropsBBModal): React.ReactElement {
     };
   }
 
+  const titleId = React.useId();
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  // take focus on open, give it back on close
+  React.useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    containerRef.current?.focus();
+    return () => {
+      if (opener && document.contains(opener)) opener.focus();
+    };
+  }, []);
+
+  const onKeyDownContainer = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      if (onDismissRes) {
+        e.stopPropagation();
+        onDismissRes();
+      }
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const container = containerRef.current;
+    if (!container) return;
+    const focusable = Array.from(
+      container.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    );
+    if (focusable.length === 0) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || active === container)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
   // outside click for detecting when to close
   const onClickContainer = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
@@ -105,13 +151,24 @@ export default function BBModal(Props: IPropsBBModal): React.ReactElement {
    * RENDER
    */
   return (
-    <div className={styles.containerModal} onClick={onClickContainer}>
+    <div
+      className={styles.containerModal}
+      onClick={onClickContainer}
+      ref={containerRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      onKeyDown={onKeyDownContainer}
+    >
       <BBCard className={classnames(styles.modal, getClassName(styles, width))} colorBorder={colorBorder}>
         <BBCard.Header noPadding>
           <div className={styles.headerRow}>
-            <BBText size={headerTextSize}>{title}</BBText>
+            <BBText size={headerTextSize}>
+              <span id={titleId}>{title}</span>
+            </BBText>
             {!!onDismissRes && (
-              <BBButton onClick={onDismissRes} transparent noBorder icon={{ icon: <AiOutlineClose size={20} />, color: 'danger' }} />
+              <BBButton onClick={onDismissRes} ariaLabel="Close" transparent noBorder icon={{ icon: <AiOutlineClose size={20} />, color: 'danger' }} />
             )}
           </div>
         </BBCard.Header>

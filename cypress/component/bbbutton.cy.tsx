@@ -27,6 +27,16 @@ describe('BBButton Component', () => {
     });
   });
 
+  it('passes ariaLabel and ariaDescribedBy to the button', () => {
+    cy.mount(<BBButton onClick={() => {}} ariaLabel="Close" ariaDescribedBy="tip" />);
+    cy.get('button').should('have.attr', 'aria-label', 'Close').and('have.attr', 'aria-describedby', 'tip');
+  });
+
+  it('passes ariaLabel and ariaDescribedBy to the link', () => {
+    cy.mount(<BBButton href="/go" ariaLabel="Go" ariaDescribedBy="tip" />);
+    cy.get('a').should('have.attr', 'aria-label', 'Go').and('have.attr', 'aria-describedby', 'tip');
+  });
+
   it('handles disabled state', () => {
     cy.mount(<BBButton text="Disabled" disabled={true} />);
     cy.get('button').should('be.disabled');

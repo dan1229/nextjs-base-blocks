@@ -34,18 +34,36 @@ export interface IPropsBBTooltip {
 export default function BBTooltip(Props: IPropsBBTooltip): React.ReactElement {
   const { text = '', children, content, className, variant = 'primary', showIcon = true } = Props;
   const [isVisible, setIsVisible] = useState(false);
+  const tooltipId = React.useId();
 
   return (
     <div
       className={classnames(styles.tooltipContainer, className)}
       onMouseEnter={() => setIsVisible(true)}
       onMouseLeave={() => setIsVisible(false)}
+      onFocus={() => setIsVisible(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setIsVisible(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setIsVisible(false);
+      }}
     >
       {/* actual button displayed */}
-      <BBButton variant={variant} text={text} icon={showIcon ? { icon: <AiOutlineQuestion />, align: 'right' } : undefined} />
+      <BBButton
+        variant={variant}
+        text={text}
+        icon={showIcon ? { icon: <AiOutlineQuestion />, align: 'right' } : undefined}
+        onClick={() => setIsVisible(true)}
+        ariaDescribedBy={tooltipId}
+        ariaLabel={text ? undefined : 'More information'}
+      />
 
       {/* tooltip content */}
       <div
+        id={tooltipId}
+        role="tooltip"
+        aria-hidden={!isVisible}
         className={classnames(styles.tooltip, getClassName(styles, variant, '', '', toStandardSnakeCase), {
           [styles.visible]: isVisible,
         })}
