@@ -24,6 +24,10 @@ $secondary-color: var(--secondary-color, #{colors.$secondary});
 $secondary-light-color: var(--secondary-light-color, #{colors.$secondary-light});
 $secondary-dark-color: var(--secondary-dark-color, #{colors.$secondary-dark});
 
+// Text on the filled secondary and accent buttons. Unset, white (as on 2.9.0).
+$secondary-text-color: var(--button-secondary-text-color, #{$white});
+$accent-text-color: var(--button-accent-text-color, #{$white});
+
 $accent-color: var(--accent-color, #{colors.$accent});
 $accent-light-color: var(--accent-light-color, #{colors.$accent-light});
 $accent-dark-color: var(--accent-dark-color, #{colors.$accent-dark});
@@ -39,6 +43,9 @@ $success-dark-color: var(--success-dark-color, #{colors.$success-dark});
 $warning-color: var(--warning-color, #{colors.$warning});
 $warning-light-color: var(--warning-light-color, #{colors.$warning-light});
 $warning-dark-color: var(--warning-dark-color, #{colors.$warning-dark});
+
+// Fill of the inverse-* buttons. Unset, white (as on 2.9.0); set it so they sit on a dark card.
+$inverse-background-color: var(--button-inverse-background-color, #{$white});
 
 $button-base-padding: var(--button-base-padding, 0.6rem);
 // the hover lift and shadow; `none` turns either off, and the shadow replaces an elevated button's own while hovered
@@ -270,32 +277,32 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 .secondary {
   background-color: $secondary-color;
   border: 1px solid $secondary-color;
-  color: $white;
+  color: $secondary-text-color;
 
   &:hover {
-    color: $white;
+    color: $secondary-text-color;
     background-color: $secondary-light-color;
 
     * {
-      color: $white;
+      color: $secondary-text-color;
     }
   }
 
   &:focus {
-    color: $grey-light;
+    color: var(--button-secondary-text-color, $grey-light);
     background-color: $secondary-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-secondary-text-color, $grey-light);
     }
   }
 
   &:active {
-    color: $grey-light;
+    color: var(--button-secondary-text-color, $grey-light);
     background-color: $secondary-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-secondary-text-color, $grey-light);
     }
   }
 }
@@ -303,32 +310,32 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 .accent {
   background-color: $accent-color;
   border: 1px solid $accent-color;
-  color: $white;
+  color: $accent-text-color;
 
   &:hover {
-    color: $white;
+    color: $accent-text-color;
     background-color: $accent-light-color;
 
     * {
-      color: $white;
+      color: $accent-text-color;
     }
   }
 
   &:focus {
-    color: $grey-light;
+    color: var(--button-accent-text-color, $grey-light);
     background-color: $accent-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-accent-text-color, $grey-light);
     }
   }
 
   &:active {
-    color: $grey-light;
+    color: var(--button-accent-text-color, $grey-light);
     background-color: $accent-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-accent-text-color, $grey-light);
     }
   }
 }
@@ -536,7 +543,7 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 
 // INVERSE INFO
 .inverse_info {
-  background-color: $white;
+  background-color: $inverse-background-color;
   border: 2px solid $info-color;
 
   * {
@@ -565,11 +572,11 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 
 // INVERSE PRIMARY
 .inverse_primary {
-  background-color: $white;
+  background-color: $inverse-background-color;
   border: 2px solid $primary-color;
 
   * {
-    color: $primary-color;
+    color: var(--text-color-primary, $primary-color);
   }
 
   &:hover {
@@ -594,11 +601,11 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 
 // INVERSE SECONDARY
 .inverse_secondary {
-  background-color: $white;
+  background-color: $inverse-background-color;
   border: 2px solid $secondary-color;
 
   * {
-    color: $secondary-color;
+    color: var(--text-color-secondary, $secondary-color);
   }
 
   &:hover {
@@ -623,11 +630,11 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 
 // INVERSE ACCENT
 .inverse_accent {
-  background-color: $white;
+  background-color: $inverse-background-color;
   border: 2px solid $accent-color;
 
   * {
-    color: $accent-color;
+    color: var(--text-color-accent, $accent-color);
   }
 
   &:hover {
@@ -652,7 +659,7 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 
 // INVERSE DANGER
 .inverse_danger {
-  background-color: $white;
+  background-color: $inverse-background-color;
   border: 2px solid $danger-color;
 
   * {
@@ -681,7 +688,7 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 
 // INVERSE SUCCESS
 .inverse_success {
-  background-color: $white;
+  background-color: $inverse-background-color;
   border: 2px solid $success-color;
 
   * {
@@ -710,7 +717,7 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 
 // INVERSE WARNING
 .inverse_warning {
-  background-color: $white;
+  background-color: $inverse-background-color;
   border: 2px solid $warning-color;
 
   * {

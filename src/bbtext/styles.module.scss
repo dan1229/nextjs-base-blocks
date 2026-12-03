@@ -67,7 +67,7 @@ $text-size-xxxl: var(--text-size-xxxl, 3.2rem);
 
 // GREY LIGHT
 .grey_light {
-  color: var(--grey-lightest, #8199c2);
+  color: var(--text-color-grey-light, var(--grey-lightest, #8199c2));
 }
 
 .grey_light.hover {
@@ -110,7 +110,7 @@ $text-size-xxxl: var(--text-size-xxxl, 3.2rem);
 
 // PRIMARy
 .primary {
-  color: var(--primary-color, #78cdd7);
+  color: var(--text-color-primary, var(--primary-color, #78cdd7));
 }
 
 .primary.hover {
@@ -143,7 +143,7 @@ $text-size-xxxl: var(--text-size-xxxl, 3.2rem);
 
 // SECONDARY
 .secondary {
-  color: var(--secondary-color, #ffc800);
+  color: var(--text-color-secondary, var(--secondary-color, #ffc800));
 }
 
 .secondary.hover {
@@ -176,7 +176,7 @@ $text-size-xxxl: var(--text-size-xxxl, 3.2rem);
 
 // ACCENT
 .accent {
-  color: var(--accent-color, #f1c500);
+  color: var(--text-color-accent, var(--accent-color, #f1c500));
 }
 
 .accent.hover {

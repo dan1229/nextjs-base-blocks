@@ -1,0 +1,64 @@
+@use 'sass:color';
+@use 'sass:list';
+@use 'sass:math';
+
+// CONTRAST
+// WCAG 2 contrast maths, worked out when the stylesheet is built.
+// Loaded by relative path (`@use '../styles/contrast';`), never by load
+// path - see _colors.scss for why.
+
+@function _channel($value) {
+  $c: math.div($value, 255);
+  @if $c <= 0.04045 {
+    @return math.div($c, 12.92);
+  }
+  @return math.pow(math.div($c + 0.055, 1.055), 2.4);
+}
+
+// Relative luminance, 0 (black) to 1 (white).
+@function luminance($color) {
+  $r: _channel(color.channel($color, 'red', $space: rgb));
+  $g: _channel(color.channel($color, 'green', $space: rgb));
+  $b: _channel(color.channel($color, 'blue', $space: rgb));
+  @return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+}
+
+// Contrast between two colours, 1 to 21. Body text needs 4.5.
+@function contrast-ratio($a, $b) {
+  $la: luminance($a);
+  $lb: luminance($b);
+  @return math.div(math.max($la, $lb) + 0.05, math.min($la, $lb) + 0.05);
+}
+
+// The text colour that reads better on $fill: $dark or $light.
+@function on-color($fill, $dark: #000000, $light: #ffffff) {
+  @if contrast-ratio($fill, $dark) >= contrast-ratio($fill, $light) {
+    @return $dark;
+  }
+  @return $light;
+}
+
+// $color moved darker (on light backgrounds) or lighter (on dark ones), in
+// small steps, until it reaches $target against every background in the
+// list. Stops at black or white if it cannot.
+@function _lowest-contrast($color, $backgrounds) {
+  $lowest: 21;
+  @each $bg in $backgrounds {
+    $lowest: math.min($lowest, contrast-ratio($color, $bg));
+  }
+  @return $lowest;
+}
+
+@function readable-shade($color, $backgrounds, $target: 4.5) {
+  $step: 2%;
+  @if luminance(list.nth($backgrounds, 1)) > 0.5 {
+    $step: -2%;
+  }
+  $shade: $color;
+  $i: 0;
+  @while $i < 50 and _lowest-contrast($shade, $backgrounds) < $target {
+    $shade: color.adjust($shade, $lightness: $step);
+    $i: $i + 1;
+  }
+  @return $shade;
+}

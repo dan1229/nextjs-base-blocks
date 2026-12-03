@@ -195,9 +195,13 @@ html,
   --button-hover-transform: translateY(-1px); // none for buttons that stay put under the pointer
   --button-hover-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); // replaces an elevated button's shadow while hovered, so none drops it
   --button-primary-text-color: #fff; // Text/icon color for the filled primary button. Defaults to white; set to a dark value when the primary color is light.
+  --button-secondary-text-color: #fff; // Text on the filled secondary button. Unset, white.
+  --button-accent-text-color: #fff; // Text on the filled accent button. Unset, white.
+  --button-inverse-background-color: #fff; // Fill of the inverse-* buttons. Unset, white; set it so they sit on a dark card.
   // bb card
   --card-background-default-color: rgb(250, 250, 250);
   --card-border-default-color: rgb(230, 230, 230);
+  --card-section-border-color: rgba(0, 0, 0, 0.1); // the line between a card's header, body and footer; set it where black at 10% is lost (dark mode)
   --card-border-radius: 1rem;
   --card-border-thickness: 2px;
   --card-elevation-default: rgba(0, 0, 0, 0.12) 0px 1px 1px, rgba(0, 0, 0, 0.24) 0px 1px 1px;
@@ -251,7 +255,7 @@ html,
   --tooltip-arrow-size: 4px;
   // bb form components
   --form-input-bg: var(--bg-color);
-  --form-input-border-color: var(--bg-dark-color);
+  --form-input-border-color: var(--grey-darkest); // 3:1 or more against the field and the card
   --form-input-color: var(--text-color-default);
   --form-input-focus-color: var(--secondary-color);
   --form-input-focus-bg: var(--bg-color);
@@ -274,6 +278,10 @@ html,
   --table-row-selected-bg: var(--accent-color);
   // bb text
   --text-color-default: rgb(24, 24, 24);
+  --text-color-primary: #5a65ff; // Text in a brand colour: links, and BBText with color primary, secondary or accent. Unset, it is the brand colour itself; set it to a shade that reads on your background.
+  --text-color-secondary: #45b689; // as --text-color-primary, for secondary
+  --text-color-accent: #FF6B6C; // as --text-color-primary, for accent
+  --text-color-grey-light: #6b7585; // BBText with color grey_light. Unset, it is --grey-lightest; set it to a shade that reads on your background.
   --text-size-xs: 0.5rem;
   --text-size-s: 0.75rem;
   --text-size-m: 1rem;
@@ -302,6 +310,10 @@ html,
 While none of these variables are required, it definitely will help make your app look and feel more custom.
 
 It is recommended to copy and paste this whole block into your `globals.scss` file and then edit the variables as needed. Sass wants `@use` rules before any other rule, so move the `@use 'sass:color';` line to the top of the file, or drop it if the file already has that same line.
+
+#### Readable colours
+
+`src/styles/_contrast.scss` works out contrast when your stylesheet is built. `contrast-ratio($a, $b)` gives the ratio (body text needs 4.5). `on-color($fill, $dark, $light)` picks whichever of two text colours reads better on a fill. `readable-shade($color, $backgrounds)` darkens or lightens a colour until it reaches 4.5 against every background in the list. Load it by its path: `@use '<path to base_blocks>/src/styles/contrast';`.
 
 #### Responsive Breakpoints & SCSS Mixins
 

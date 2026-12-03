@@ -31,6 +31,9 @@ $info-dark-color: var(--info-dark-color, #1976d2);
 $card-background-default-color: var(--card-background-default-color, #ffffff);
 $card-border-default-color: var(--card-border-default-color, #e0e0e0);
 
+// the thin line between a card's header, body and footer; set it where black at 10% is lost (dark mode)
+$section-border-color: var(--card-section-border-color, rgba(0, 0, 0, 0.1));
+
 // variables
 $border-radius: var(--card-border-radius, 8px);
 $border-thickness: var(--card-border-thickness, 2px);
@@ -76,7 +79,7 @@ $elevation-high: var(--card-elevation-high, rgba(0, 0, 0, 0.3) 0px 19px 38px, rg
 .header {
   padding: 1rem;
   border-radius: 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid $section-border-color;
 
   &:only-child {
     border-radius: 0;
@@ -101,7 +104,7 @@ $elevation-high: var(--card-elevation-high, rgba(0, 0, 0, 0.3) 0px 19px 38px, rg
 .footer {
   padding: 1rem;
   border-radius: 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  border-top: 1px solid $section-border-color;
 }
 
 .footer:only-child {
