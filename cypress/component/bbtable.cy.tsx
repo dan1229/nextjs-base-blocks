@@ -181,6 +181,99 @@ describe('BBTable Component Tests', () => {
     });
   });
 
+  describe('Row Selection across pages, sorting and new data', () => {
+    const twelve = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `Row ${i + 1}` }));
+    const cols: IBBTableColumn[] = [
+      { key: 'id', header: 'ID', sortable: true },
+      { key: 'name', header: 'Name' },
+    ];
+    const lastCall = (stub: sinon.SinonStub) => stub.lastCall.args[0] as Array<{ id: number }>;
+
+    it('reports the ticked row from page 2', () => {
+      const onRowSelect = cy.stub().as('onRowSelect');
+      cy.mount(<BBTable data={twelve} columns={cols} selectable pagination pageSize={5} onRowSelect={onRowSelect} />);
+      cy.contains('Next').click();
+      cy.get('tbody tr').first().find('input[type="checkbox"]').click();
+      cy.then(() => {
+        expect(lastCall(onRowSelect)).to.deep.equal([{ id: 6, name: 'Row 6' }]);
+      });
+    });
+
+    it('does not show page 1 ticks on page 2', () => {
+      cy.mount(<BBTable data={twelve} columns={cols} selectable pagination pageSize={5} />);
+      cy.get('tbody tr').first().find('input[type="checkbox"]').click();
+      cy.contains('Next').click();
+      cy.get('tbody input[type="checkbox"]:checked').should('have.length', 0);
+    });
+
+    it('reports the ticked row after sorting', () => {
+      const onRowSelect = cy.stub().as('onRowSelect');
+      cy.mount(<BBTable data={twelve} columns={cols} selectable onRowSelect={onRowSelect} />);
+      cy.get('th').contains('ID').click();
+      cy.get('th').contains('ID').click();
+      cy.get('tbody tr').first().find('input[type="checkbox"]').click();
+      cy.then(() => {
+        expect(lastCall(onRowSelect)).to.deep.equal([{ id: 12, name: 'Row 12' }]);
+      });
+    });
+
+    it('ticks only this page from the header', () => {
+      const onRowSelect = cy.stub().as('onRowSelect');
+      cy.mount(<BBTable data={twelve} columns={cols} selectable pagination pageSize={5} onRowSelect={onRowSelect} />);
+      cy.get('thead input[type="checkbox"]').click();
+      cy.get('tbody input[type="checkbox"]:checked').should('have.length', 5);
+      cy.then(() => {
+        expect(lastCall(onRowSelect).map((r) => r.id)).to.deep.equal([1, 2, 3, 4, 5]);
+      });
+      cy.contains('Next').click();
+      cy.get('thead input[type="checkbox"]').should('not.be.checked');
+      cy.get('tbody input[type="checkbox"]:checked').should('have.length', 0);
+    });
+
+    it('keeps ticks by id when data is rebuilt', () => {
+      const Harness = () => {
+        const [rows, setRows] = React.useState(twelve);
+        return (
+          <div>
+            <button onClick={() => setRows(twelve.map((r) => ({ ...r })).reverse())}>Rebuild</button>
+            <BBTable data={rows} columns={cols} selectable getRowId={(r) => r.id} />
+          </div>
+        );
+      };
+      cy.mount(<Harness />);
+      cy.get('tbody tr').eq(2).find('input[type="checkbox"]').click();
+      cy.contains('Rebuild').click();
+      cy.contains('tbody tr', 'Row 3').find('input[type="checkbox"]').should('be.checked');
+      cy.get('tbody input[type="checkbox"]:checked').should('have.length', 1);
+    });
+
+    it('labels the tick boxes', () => {
+      cy.mount(<BBTable data={twelve} columns={cols} selectable />);
+      cy.get('thead input[type="checkbox"]').should('have.attr', 'aria-label', 'Select all rows on this page');
+      cy.get('tbody input[type="checkbox"]').first().should('have.attr', 'aria-label', 'Select row');
+    });
+
+    it('drops ticks for rows that leave the data', () => {
+      const onRowSelect = cy.stub().as('onRowSelect');
+      const Harness = () => {
+        const [rows, setRows] = React.useState(twelve);
+        return (
+          <div>
+            <button onClick={() => setRows(twelve.slice(1))}>Drop first</button>
+            <BBTable data={rows} columns={cols} selectable getRowId={(r) => r.id} onRowSelect={onRowSelect} />
+          </div>
+        );
+      };
+      cy.mount(<Harness />);
+      cy.get('tbody tr').first().find('input[type="checkbox"]').click();
+      cy.contains('Drop first').click();
+      cy.get('tbody tr').eq(1).find('input[type="checkbox"]').click();
+      cy.then(() => {
+        expect(lastCall(onRowSelect)).to.deep.equal([{ id: 3, name: 'Row 3' }]);
+      });
+    });
+  });
+
   describe('Row Click Functionality', () => {
     it('handles row clicks when onRowClick is provided', () => {
       const onRowClick = cy.stub();

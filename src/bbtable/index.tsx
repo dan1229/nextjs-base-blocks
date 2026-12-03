@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { IoChevronUp, IoChevronDown, IoSwapVertical } from 'react-icons/io5';
 import BBButton from '../bbbutton';
 import { createClassHelper } from '../utils/scss-class-functions';
@@ -21,6 +21,11 @@ const classHelper = createClassHelper(styles, {
   elevation: { prefix: 'elevation_' },
 });
 
+/**
+ * PROPS
+ *
+ * @param {(row: T) => React.Key=} getRowId - Identifies a row, so ticks survive new data objects. Without it, rows are matched by object
+ */
 export interface IPropsBBTable<T = IBBTableData> {
   data: T[];
   columns: IBBTableColumn<T>[];
@@ -35,6 +40,7 @@ export interface IPropsBBTable<T = IBBTableData> {
   pageSize?: number;
   selectable?: boolean;
   onRowSelect?: (selectedRows: T[]) => void;
+  getRowId?: (row: T) => React.Key;
   onRowClick?: (row: T, index: number) => void;
   responsiveBreakpoint?: 'sm' | 'md' | 'lg';
   stickyHeader?: boolean;
@@ -58,6 +64,7 @@ const BBTable = <T extends IBBTableData = IBBTableData>(props: IPropsBBBase & IP
     pageSize = 10,
     selectable = false,
     onRowSelect,
+    getRowId,
     onRowClick,
     responsiveBreakpoint = 'md',
     stickyHeader = false,
@@ -79,7 +86,9 @@ const BBTable = <T extends IBBTableData = IBBTableData>(props: IPropsBBBase & IP
   const [currentPage, setCurrentPage] = useState(1);
 
   // State for selection
-  const [selectedRows, setSelectedRows] = useState<Set<number>>(new Set());
+  const [selectedRows, setSelectedRows] = useState<Set<unknown>>(new Set());
+
+  const rowId = (row: T): unknown => (getRowId ? getRowId(row) : row);
 
   // Get cell value using accessor
   const getCellValue = useMemo(() => {
@@ -169,44 +178,52 @@ const BBTable = <T extends IBBTableData = IBBTableData>(props: IPropsBBBase & IP
     setCurrentPage(1); // Reset to first page when filtering
   };
 
+  // Drop ticks for rows that are no longer in the data
+  useEffect(() => {
+    setSelectedRows(prev => {
+      const present = new Set(data.map(rowId));
+      const next = new Set(Array.from(prev).filter(id => present.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+    // rowId only reads getRowId, which is the same identity rule for as long as data is
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
   // Handle row selection
-  const handleRowSelect = (index: number) => {
+  const handleRowSelect = (row: T) => {
     if (!selectable) return;
 
     const newSelectedRows = new Set(selectedRows);
-    if (newSelectedRows.has(index)) {
-      newSelectedRows.delete(index);
+    const id = rowId(row);
+    if (newSelectedRows.has(id)) {
+      newSelectedRows.delete(id);
     } else {
-      newSelectedRows.add(index);
+      newSelectedRows.add(id);
     }
 
     setSelectedRows(newSelectedRows);
-
-    if (onRowSelect) {
-      const selectedData = Array.from(newSelectedRows).map(i => filteredData[i]);
-      onRowSelect(selectedData);
-    }
+    onRowSelect?.(data.filter(r => newSelectedRows.has(rowId(r))));
   };
 
-  // Handle select all
+  // Handle select all: this page only, other pages keep their state
   const handleSelectAll = () => {
     if (!selectable) return;
 
-    if (selectedRows.size === paginatedData.length) {
-      setSelectedRows(new Set());
-      onRowSelect?.([]);
+    const newSelectedRows = new Set(selectedRows);
+    if (paginatedData.every(r => newSelectedRows.has(rowId(r)))) {
+      paginatedData.forEach(r => newSelectedRows.delete(rowId(r)));
     } else {
-      const allIndices = paginatedData.map((_, index) => index);
-      const newSelectedRows = new Set(allIndices);
-      setSelectedRows(newSelectedRows);
-      onRowSelect?.(paginatedData);
+      paginatedData.forEach(r => newSelectedRows.add(rowId(r)));
     }
+
+    setSelectedRows(newSelectedRows);
+    onRowSelect?.(data.filter(r => newSelectedRows.has(rowId(r))));
   };
 
   // Calculate pagination info
   const totalPages = Math.ceil(filteredData.length / pageSize);
-  const isAllSelected = selectable && selectedRows.size === paginatedData.length && paginatedData.length > 0;
-  const isIndeterminate = selectable && selectedRows.size > 0 && selectedRows.size < paginatedData.length;
+  const isAllSelected = selectable && paginatedData.length > 0 && paginatedData.every(r => selectedRows.has(rowId(r)));
+  const isIndeterminate = selectable && !isAllSelected && paginatedData.some(r => selectedRows.has(rowId(r)));
 
   // Generate table classes
   const tableClasses = classNames(
@@ -267,6 +284,7 @@ const BBTable = <T extends IBBTableData = IBBTableData>(props: IPropsBBBase & IP
                       if (input) input.indeterminate = isIndeterminate;
                     }}
                     onChange={handleSelectAll}
+                    aria-label="Select all rows on this page"
                     className={styles.select_checkbox}
                   />
                 </th>
@@ -316,7 +334,7 @@ const BBTable = <T extends IBBTableData = IBBTableData>(props: IPropsBBBase & IP
               <tr
                 key={rowIndex}
                 className={classNames(styles.tr, {
-                  [styles.selected]: selectedRows.has(rowIndex),
+                  [styles.selected]: selectedRows.has(rowId(row)),
                   [styles.clickable]: !!onRowClick,
                 })}
                 onClick={() => onRowClick?.(row, rowIndex)}
@@ -325,8 +343,9 @@ const BBTable = <T extends IBBTableData = IBBTableData>(props: IPropsBBBase & IP
                   <td className={styles.select_column}>
                     <input
                       type="checkbox"
-                      checked={selectedRows.has(rowIndex)}
-                      onChange={() => handleRowSelect(rowIndex)}
+                      checked={selectedRows.has(rowId(row))}
+                      onChange={() => handleRowSelect(row)}
+                      aria-label="Select row"
                       className={styles.select_checkbox}
                       onClick={(e) => e.stopPropagation()}
                     />
@@ -356,7 +375,7 @@ const BBTable = <T extends IBBTableData = IBBTableData>(props: IPropsBBBase & IP
           <div
             key={rowIndex}
             className={classNames(styles.mobile_card, {
-              [styles.selected]: selectedRows.has(rowIndex),
+              [styles.selected]: selectedRows.has(rowId(row)),
               [styles.clickable]: !!onRowClick,
             })}
             onClick={() => onRowClick?.(row, rowIndex)}
@@ -365,8 +384,9 @@ const BBTable = <T extends IBBTableData = IBBTableData>(props: IPropsBBBase & IP
               <div className={styles.mobile_select}>
                 <input
                   type="checkbox"
-                  checked={selectedRows.has(rowIndex)}
-                  onChange={() => handleRowSelect(rowIndex)}
+                  checked={selectedRows.has(rowId(row))}
+                  onChange={() => handleRowSelect(row)}
+                  aria-label="Select row"
                   className={styles.select_checkbox}
                   onClick={(e) => e.stopPropagation()}
                 />

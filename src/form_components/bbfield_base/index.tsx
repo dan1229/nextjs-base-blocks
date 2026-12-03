@@ -55,8 +55,9 @@ export default function BBFieldBase(Props: IPropsBBFieldBase & IPropsBBBaseForm)
         autoComplete={getAutoComplete()}
         {...getErrorProps(fieldName, Props.error)}
         required={required}
-        onChange={handleChange}
-        value={getInputValue()}
+        // with register, react-hook-form owns the input state; without it, onChange and value apply
+        {...(!register && onChange ? { onChange: handleChange } : {})}
+        {...(!register && value !== undefined ? { value: getInputValue() } : {})}
         {...register}
       />
     </InputWrapper>
