@@ -167,27 +167,37 @@ check('the spinner turn is the one animation allowed a number', strays('a { anim
 
 // no border width of a part's own: every border width goes through tokens.border-width(<its width>), so
 // a project sets --border-width once and every part follows. Same declaration-by-declaration read as above.
-// A width of 0, none or a variable is not a literal number, so a part with no border never gains one.
+// A width of 0, none or a variable is not a literal number. A line scan cannot see a width held in a
+// variable or produced inside a mixin or @each, so those pass; the scan is a guard, not a parser.
 // tokens.border-width(...) itself is removed first, so the width inside it is the allowed spelling.
 const BORDER_PROPERTY = /^border(-(top|right|bottom|left|inline|block)(-(start|end))?)?(-width)?$/;
+const WIDTH = new RegExp(`${NUMBER.source}|(?<![\\w-])(?:thin|medium|thick)(?![\\w-])`, 'i');
+// Status markers, not borders: a coloured stripe that must keep its size whatever --border-width is
+// (a project's 1px borders must not thin it, and 0 must not remove the only colour cue). One entry each.
+const STATUS_MARKERS = [
+  'src/bbtoast/styles.module.scss: border-left: 4px solid transparent' // BBToast's variant stripe
+];
 function bareBorders (text) {
   const bare = interpolated(text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, ''))
     .replace(/tokens\.border-width\([^()]*\)/g, 'W');
   const out = [];
   for (const m of bare.matchAll(/(?:^|[;{}])\s*([$a-z-][\w-]*)\s*:([^;{}]*)/g)) {
-    if (BORDER_PROPERTY.test(m[1]) && NUMBER.test(m[2])) out.push(`${m[1]}:${m[2].replace(/\s+/g, ' ')}`);
+    if (BORDER_PROPERTY.test(m[1]) && WIDTH.test(m[2])) out.push(`${m[1]}:${m[2].replace(/\s+/g, ' ')}`);
   }
   return out;
 }
 const bareBorderHits = [];
 for (const f of all) {
   if (f.includes('bbdivider')) continue; // a divider's thickness steps are not a part's border
-  for (const d of bareBorders(fs.readFileSync(f, 'utf8'))) bareBorderHits.push(`${path.relative(root, f)}: ${d}`);
+  for (const d of bareBorders(fs.readFileSync(f, 'utf8'))) {
+    const hit = `${path.relative(root, f)}: ${d}`;
+    if (!STATUS_MARKERS.includes(hit)) bareBorderHits.push(hit);
+  }
 }
 check('every border width goes through tokens.border-width() (a literal width of its own fails)', bareBorderHits.length === 0, `\n${bareBorderHits.join('\n')}`);
 check('border-width() is var(--border-width, <the width the part passes>)', value('tokens.border-width(2px)') === 'var(--border-width, 2px)' && value('tokens.border-width(0.2rem)') === 'var(--border-width, 0.2rem)', value('tokens.border-width(2px)'));
-const borderProbe = bareBorders('a { border: 1px solid red; border-bottom: 2px solid red; border-width: 3px 0; border-inline-end-width: 0.2rem; }');
-check('the bare-border scan finds border, border-<side>, border-width and logical-side widths', borderProbe.length === 4, borderProbe.join(' | '));
+const borderProbe = bareBorders('a { border: 1px solid red; border-bottom: 2px solid red; border-width: 3px 0; border-inline-end-width: 0.2rem; border-inline: 1px solid red; border-block: 2px solid red; border: thin solid red; border-top: medium solid red; border-left-width: thick; border:\n    1px\n    solid red; }');
+check('the bare-border scan finds border, border-<side>, border-width, logical sides, thin|medium|thick and a multi-line value', borderProbe.length === 10, borderProbe.join(' | '));
 const borderClean = ['border: tokens.border-width(1px) solid red', 'border: none', 'border: 0 !important', 'border-width: tokens.border-width($w) 0', 'border-top: tokens.border-width(1px) solid transparent !important', 'border-left-color: red', 'border-radius: 4px', 'border: $thickness solid red', 'border-style: solid'];
 const borderWrong = borderClean.filter((h) => bareBorders(`a { ${h}; }`).length !== 0);
 check('the bare-border scan passes border-width(), none, 0, a variable, a colour, a radius and a style', borderWrong.length === 0, borderWrong.join(' | '));
