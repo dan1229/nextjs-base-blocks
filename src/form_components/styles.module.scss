@@ -389,9 +389,9 @@ textarea {
     color: $input-focus-color;
   }
 
-  &:focus {
-    outline: 2px solid $input-focus-border-color;
-    outline-offset: 2px;
+  @include tokens.focus-ring;
+
+  &:focus-visible {
     border-radius: tokens.fixed(px-2);
   }
 }

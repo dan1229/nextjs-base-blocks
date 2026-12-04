@@ -53,7 +53,7 @@
 }
 
 // The same colour with each channel rounded to a whole number, so it is
-// written out the same way (a hex code) by every sass version.
+// written out the same way (as rgb(r, g, b)) by every sass version.
 @function _whole($color) {
   $rgb: color.to-space($color, rgb);
   @return rgb(
@@ -88,7 +88,7 @@
 
 // $color moved darker (on light backgrounds) or lighter (on dark ones), in
 // small steps, until it reaches $target against every background in the
-// list. It keeps its hue and comes back as a hex code. Backgrounds are
+// list. It keeps its hue and comes back as rgb(r, g, b) with whole numbers. Backgrounds are
 // opaque colours; the list may be one colour with a trailing comma.
 //
 // The direction away from the first background is tried first, then the
@@ -100,6 +100,9 @@
 //    stops the build with a message.
 @function readable-shade($color, $backgrounds, $target: 4.5) {
   $color: _check($color);
+  @if list.length($backgrounds) == 0 {
+    @error 'contrast: readable-shade needs at least one background, e.g. ($page,).';
+  }
   @each $bg in $backgrounds {
     $bg: _check($bg);
   }

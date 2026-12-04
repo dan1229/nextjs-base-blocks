@@ -7,7 +7,7 @@ $grey-light: var(--grey-light, #9daeca);
 $grey-dark: var(--grey-dark, #58647a);
 $grey-darkest: var(--grey-darkest, #606775);
 $black: var(--black, #232323);
-$primary-color: var(--primary-color, #{tokens.$primary});
+$primary-color: var(--primary-color, #3f51b5);
 $primary-light-color: var(--primary-light-color, #6573c3);
 $primary-dark-color: var(--primary-dark-color, #303f9f);
 $secondary-color: var(--secondary-color, #f50057);
@@ -45,7 +45,7 @@ $elevation-med: var(--card-elevation-med, #{tokens.fixed(elevation-medium)});
 $elevation-high: var(--card-elevation-high, #{tokens.fixed(card-elevation-high)});
 
 .base {
-  border-radius: calc($border-radius + 2px);
+  border-radius: calc($border-radius + #{tokens.fixed(px-2)});
   white-space: normal;
 
   display: flex;

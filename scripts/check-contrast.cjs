@@ -25,6 +25,11 @@ function check (name, ok, got) {
   }
 }
 
+// the value, or the build error's first line when sass stops (so one broken case is a FAIL line, not a crash)
+function attempt (expr) {
+  try { return run(expr); } catch (e) { return `error: ${e.message.split('\n')[0]}`; }
+}
+
 function fails (expr) {
   try {
     run(expr);
@@ -66,10 +71,11 @@ const cases = [
   ['light page and card', '#f26522', ['rgb(210, 210, 210)', 'rgb(250, 250, 250)']],
   ['dark page and card', '#3a71a8', ['rgb(25, 25, 25)', 'rgb(50, 50, 50)']],
   ['one background (trailing comma)', '#56c2e8', ['#3a71a8']],
-  ['a light and a dark background', '#808080', ['#ffffff', '#000000']]
+  ['a light and a dark background', '#808080', ['#ffffff', '#000000']],
+  ['the first direction fails, the other works', '#808080', ['#808080', '#ffffff']]
 ];
 for (const [name, color, bgs] of cases) {
-  const out = run(`contrast.readable-shade(${color}, (${bgs.join(', ')},))`);
+  const out = attempt(`contrast.readable-shade(${color}, (${bgs.join(', ')},))`);
   const rgb = parse(out);
   check(`readable-shade, ${name}: whole rgb() form`, rgb !== null, out);
   if (rgb) {
@@ -81,6 +87,11 @@ for (const [name, color, bgs] of cases) {
     }
   }
 }
+
+// the case above that needs the second direction: lightening from #808080 never reaches 4.5 against
+// white, so only the retry (darkening) finds an answer. One-direction code cannot return this.
+const retry = attempt('contrast.readable-shade(#808080, (#808080, #ffffff,))');
+check('readable-shade tries the other direction when the first one cannot reach', retry === 'rgb(21, 21, 21)', retry);
 
 // it stops at black or white instead of running past them
 check('readable-shade stops at black when it cannot reach', run('contrast.readable-shade(#808080, (#ffffff,), 25)') === 'rgb(0, 0, 0)', run('contrast.readable-shade(#808080, (#ffffff,), 25)'));
@@ -96,6 +107,8 @@ m = fails('contrast.on-color(rgba(0, 0, 0, 0.5))');
 check('a semi-transparent fill stops the build', m !== null && m.includes('rgba(0, 0, 0, 0.5)'), m);
 m = fails('contrast.readable-shade(rgba(10, 10, 10, 0.5), (#ffffff,))');
 check('a semi-transparent colour stops the build', m !== null && m.includes('transparent'), m);
+m = fails('contrast.readable-shade(#808080, ())');
+check('an empty background list stops the build with a plain message', m !== null && m.includes('at least one background'), m);
 m = fails('contrast.readable-shade(var(--p), (#ffffff,))');
 check('a var() stops the build', m !== null && m.includes('var(--p)'), m);
 

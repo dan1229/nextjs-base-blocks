@@ -369,20 +369,20 @@ $button-hover-shadow: var(--button-hover-shadow, #{tokens.fixed(button-hover-sha
   }
 
   &:focus {
-    color: $grey-light;
+    color: var(--button-danger-text-color, $grey-light);
     background-color: $danger-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-danger-text-color, $grey-light);
     }
   }
 
   &:active {
-    color: $grey-light;
+    color: var(--button-danger-text-color, $grey-light);
     background-color: $danger-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-danger-text-color, $grey-light);
     }
   }
 }
@@ -402,20 +402,20 @@ $button-hover-shadow: var(--button-hover-shadow, #{tokens.fixed(button-hover-sha
   }
 
   &:focus {
-    color: $grey-light;
+    color: var(--button-success-text-color, $grey-light);
     background-color: $success-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-success-text-color, $grey-light);
     }
   }
 
   &:active {
-    color: $grey-light;
+    color: var(--button-success-text-color, $grey-light);
     background-color: $success-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-success-text-color, $grey-light);
     }
   }
 }
@@ -435,20 +435,20 @@ $button-hover-shadow: var(--button-hover-shadow, #{tokens.fixed(button-hover-sha
   }
 
   &:focus {
-    color: $grey-light;
+    color: var(--button-warning-text-color, $grey-light);
     background-color: $warning-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-warning-text-color, $grey-light);
     }
   }
 
   &:active {
-    color: $grey-light;
+    color: var(--button-warning-text-color, $grey-light);
     background-color: $warning-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-warning-text-color, $grey-light);
     }
   }
 }
@@ -468,20 +468,20 @@ $button-hover-shadow: var(--button-hover-shadow, #{tokens.fixed(button-hover-sha
   }
 
   &:focus {
-    color: $grey-light;
+    color: var(--button-info-text-color, $grey-light);
     background-color: $info-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-info-text-color, $grey-light);
     }
   }
 
   &:active {
-    color: $grey-light;
+    color: var(--button-info-text-color, $grey-light);
     background-color: $info-dark-color;
 
     * {
-      color: $grey-light;
+      color: var(--button-info-text-color, $grey-light);
     }
   }
 }

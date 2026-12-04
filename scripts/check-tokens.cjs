@@ -45,6 +45,11 @@ for (const [fn, steps] of Object.entries(scales)) {
 check('easing() is var(--motion-easing, cubic-bezier(0.2, 0, 0, 1))', value('tokens.easing()') === 'var(--motion-easing, cubic-bezier(0.2, 0, 0, 1))', value('tokens.easing()'));
 check('space-raw(xs) is the plain 0.5rem, no var()', value('tokens.space-raw(xs)') === '0.5rem');
 check('radius-raw(s) is the plain 0.25rem, no var()', value('tokens.radius-raw(s)') === '0.25rem');
+for (const fn of ['space', 'radius']) {
+  const rm = fails(`tokens.${fn}-raw(huge)`);
+  check(`${fn}-raw(huge) stops the build with the list of steps (it used to give null)`,
+    rm !== null && rm.includes(`Unknown ${fn} step "huge". Use one of: ${Object.keys(scales[fn]).join(', ')}.`), rm);
+}
 const fm = fails('tokens.fixed(nope)');
 check('fixed(nope) stops the build, naming the value', fm !== null && fm.includes('Unknown fixed value "nope"'), fm);
 check('fixed(px-8) is the plain 8px, no var()', value('tokens.fixed(px-8)') === '8px');
@@ -66,28 +71,64 @@ function files (dir) {
   });
 }
 const all = files(src).filter((f) => !f.includes('demo_components') && !f.endsWith('_tokens.scss'));
+const compiled = {};
 for (const f of all.filter((p) => p.endsWith('.module.scss'))) {
   let err = null;
   try {
-    sass.compileString(`@use "mixins.scss" as *;\n${fs.readFileSync(f, 'utf8')}`, {
+    compiled[path.relative(root, f)] = sass.compileString(`@use "mixins.scss" as *;\n${fs.readFileSync(f, 'utf8')}`, {
       url: new URL(`file://${f}`), loadPaths: [path.join(src, 'styles')], logger: sass.Logger.silent
-    });
+    }).css;
   } catch (e) { err = e.message.split('\n')[0]; }
   check(`${path.relative(root, f)} compiles`, err === null, err);
 }
 
-// no spacing, corner, shadow or animation number of a part's own (the ticket's check, as code)
-const own = [
-  /^\s*(padding|margin|gap|row-gap|column-gap|border-radius|box-shadow|transition|transition-duration)(-[a-z]+)*\s*:.*[0-9.]+(px|rem|em|ms|s)\b/,
-  /^\s*\$[a-z-]*(padding|margin|gap|radius|shadow|transition|duration|spacing)[a-z-]*\s*:.*[0-9.]+(px|rem|em|ms|s)\b/
+// Which parts show the focus ring and stop their motion: ONE table, read by both the compiled-CSS
+// check below and the README check at the bottom, so neither can drift from the other.
+// rings / motion = how many rules the compiled stylesheet must hold (the mixins' output);
+// ring / motion label = how the README's sentence names the part. A stylesheet not listed has none.
+const behaviour = [
+  { file: 'src/bblink/styles.module.scss', ring: 'BBLink', rings: 1 },
+  { file: 'src/bbbutton/styles.module.scss', ring: 'BBButton', rings: 1, motion: 'BBButton', motions: 1 },
+  { file: 'src/bbmodal/styles.module.scss', ring: 'BBModal', rings: 1, motion: 'BBModal', motions: 1 },
+  { file: 'src/form_components/styles.module.scss', ring: 'form fields', rings: 3 },
+  { file: 'src/bbtable/styles.module.scss', ring: 'BBTable', rings: 3, motion: 'BBTable', motions: 3 },
+  { file: 'src/bbnavbar/styles.module.scss', motion: 'BBNavbar', motions: 4 },
+  { file: 'src/bbtooltip/styles.module.scss', motion: 'BBTooltip', motions: 1 }
 ];
-const stray = [];
-for (const f of all) {
-  fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
-    if (!line.includes('calc(') && own.some((re) => re.test(line))) stray.push(`${path.relative(root, f)}:${i + 1}: ${line.trim()}`);
-  });
+const countIn = (css, re) => (css.match(re) || []).length;
+const RING = /:focus-visible \{\s*outline: var\(--focus-ring-width, [^)]*\) solid var\(--focus-ring-color, [^)]*\);\s*outline-offset: var\(--focus-ring-offset, [^)]*\);/g;
+const CALM = /prefers-reduced-motion: reduce\) \{\s*[^{}]*\{\s*transition: none;\s*animation: none;|prefers-reduced-motion: reduce\) \{\s*transition: none;\s*animation: none;/g;
+for (const [file, css] of Object.entries(compiled)) {
+  if (file.includes('demo_components')) continue;
+  const row = behaviour.find((b) => b.file === file) || {};
+  const rings = countIn(css, RING);
+  const motions = countIn(css, CALM);
+  check(`${file} holds ${row.rings || 0} focus ring rule(s)`, rings === (row.rings || 0), rings);
+  check(`${file} holds ${row.motions || 0} reduced-motion rule(s)`, motions === (row.motions || 0), motions);
 }
-check('no part sets a spacing, corner, shadow or transition from a number of its own', stray.length === 0, `\n${stray.join('\n')}`);
+
+// no spacing, corner, shadow or animation number of a part's own (the ticket's check, as code).
+// Read declaration by declaration, not line by line: a value that runs over several lines or sits
+// inside calc() is checked like any other. A number in a comment is not one.
+const OWN_PROPERTY = /^(padding|margin|gap|row-gap|column-gap|border-radius|box-shadow|transition|transition-duration)(-[a-z]+)*$/;
+const OWN_VARIABLE = /^\$[a-z-]*(padding|margin|gap|radius|shadow|transition|duration|spacing)[a-z-]*$/;
+const NUMBER = /[0-9.]+(px|rem|em|ms|s)\b/;
+function strays (text) {
+  const bare = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, '');
+  const out = [];
+  for (const m of bare.matchAll(/(?:^|[;{}])\s*([$a-z-][\w-]*)\s*:([^;{}]*)/g)) {
+    if ((OWN_PROPERTY.test(m[1]) || OWN_VARIABLE.test(m[1])) && NUMBER.test(m[2])) {
+      out.push(`${m[1]}:${m[2].replace(/\s+/g, ' ')}`);
+    }
+  }
+  return out;
+}
+const stray = [];
+for (const f of all) for (const d of strays(fs.readFileSync(f, 'utf8'))) stray.push(`${path.relative(root, f)}: ${d}`);
+check('no part sets a spacing, corner, shadow or transition from a number of its own (multi-line values and calc() included)', stray.length === 0, `\n${stray.join('\n')}`);
+// the scan itself: it must see a number on its own line and one inside calc()
+const probe = strays('a {\n  box-shadow:\n    0 0 5px red;\n  border-radius: calc($r + 2px);\n  padding: tokens.space(m);\n  // margin: 4px;\n}');
+check('the stray-number scan finds a multi-line value and a number inside calc(), and skips comments', probe.length === 2, probe.join(' | '));
 
 // every fixed value is used, every step a part names exists (the compile above stops on a bad one)
 const used = new Set();
@@ -102,6 +143,19 @@ const props = ['--motion-easing', '--focus-ring-color', '--focus-ring-width', '-
 for (const [fn, steps] of Object.entries(scales)) for (const s of Object.keys(steps)) props.push(`--${fn}-${s}`);
 const missing = props.filter((p) => !readme.includes(`${p}:`));
 check('the README documents every scale custom property', missing.length === 0, missing.join(', '));
+
+// the README's two sentences about the ring and about reduced motion name the same parts as the table above
+const readmeLine = (start) => (readme.split('\n').find((l) => l.trim().startsWith(start)) || '');
+const ringLine = readmeLine('--focus-ring-color:');
+const motionLine = readmeLine('- The loading spinner');
+const motionNames = (/Transitions in (.*?) stop/.exec(motionLine) || [, ''])[1];
+const names = (text) => [...text.matchAll(/BB[A-Za-z]+|form fields/g)].map((m) => m[0]);
+const want = (key) => [...new Set(behaviour.filter((b) => b[key]).map((b) => b[key]))];
+const ringNames = ringLine.split(':').slice(1).join(':'); // the sentence, not the property name
+check('the README ring sentence names every part in the table', want('ring').every((n) => ringNames.includes(n)), want('ring').filter((n) => !ringNames.includes(n)).join(', '));
+check('the README ring sentence names no part the table lacks', names(ringNames).every((n) => want('ring').includes(n)), names(ringNames).filter((n) => !want('ring').includes(n)).join(', '));
+check('the README motion sentence names every part in the table', want('motion').every((n) => motionNames.includes(n)), want('motion').filter((n) => !motionNames.includes(n)).join(', '));
+check('the README motion sentence names no part the table lacks', names(motionNames).every((n) => want('motion').includes(n)), names(motionNames).filter((n) => !want('motion').includes(n)).join(', '));
 
 if (failures > 0) {
   console.error(`${failures} token check(s) failed (sass ${sass.info.split('\t')[1]})`);

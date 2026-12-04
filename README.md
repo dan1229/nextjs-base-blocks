@@ -195,10 +195,16 @@ html,
   --button-hover-transform: translateY(-1px); // none for buttons that stay put under the pointer
   --button-hover-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); // replaces an elevated button's shadow while hovered, so none drops it
   --button-primary-text-color: #fff; // Text/icon color for the filled primary button. Defaults to white; set to a dark value when the primary color is light.
-  --button-secondary-text-color: #fff; // Text on the filled secondary button. Unset, white.
-  --button-accent-text-color: #fff; // Text on the filled accent button. Unset, white.
-  --button-danger-text-color: #fff; // Text on the filled danger, success, warning and info buttons, at rest. Unset, white (it does not read on a light success, warning or info fill; set a dark value there).
-  --button-danger-hover-text-color: #fff; // The same buttons hovered. Unset, it follows the matching --button-*-text-color, so white. Success, warning and info have the same pair.
+  --button-secondary-text-color: #fff; // Text on the filled secondary button in every state. Unset: white at rest and hovered, --grey-light when focused or pressed (as on 2.9.0).
+  --button-accent-text-color: #fff; // As --button-secondary-text-color, for the accent button.
+  --button-danger-text-color: #fff; // Text on the filled danger button at rest and when focused or pressed. Unset: white at rest, --grey-light when focused or pressed (as on 2.9.0). White does not read on a light success, warning or info fill, so set a dark value on those.
+  --button-danger-hover-text-color: #fff; // Text on the danger button hovered. Unset, it follows --button-danger-text-color.
+  --button-success-text-color: #fff; // Text on the filled success button at rest and when focused or pressed. Unset: white at rest, --grey-light when focused or pressed (as on 2.9.0).
+  --button-success-hover-text-color: #fff; // Text on the success button hovered. Unset, it follows --button-success-text-color.
+  --button-warning-text-color: #fff; // Text on the filled warning button at rest and when focused or pressed. Unset: white at rest, --grey-light when focused or pressed (as on 2.9.0).
+  --button-warning-hover-text-color: #fff; // Text on the warning button hovered. Unset, it follows --button-warning-text-color.
+  --button-info-text-color: #fff; // Text on the filled info button at rest and when focused or pressed. Unset: white at rest, --grey-light when focused or pressed (as on 2.9.0).
+  --button-info-hover-text-color: #fff; // Text on the info button hovered. Unset, it follows --button-info-text-color.
   --button-inverse-background-color: #fff; // Fill of the inverse-* buttons. Unset, white; set it so they sit on a dark card.
   // bb card
   --card-background-default-color: rgb(250, 250, 250);
@@ -317,7 +323,7 @@ html,
   --motion-base: 0.2s; // BBButton, BBModal, BBTable, BBNavbar (its menu and, unless --navbar-transition is set, its bar and brand) and BBTooltip
   --motion-slow: 0.32s; // nothing reads it yet
   --motion-easing: cubic-bezier(0.2, 0, 0, 1); // nothing reads it yet (parts keep their own easing); for your own transitions
-  --focus-ring-color: #3b82f6; // keyboard-focus outline: BBLink, BBButton, BBModal's close button, the form fields' text inputs and BBTable's filter box
+  --focus-ring-color: #3b82f6; // keyboard-focus outline: BBLink, BBButton, BBModal's close button, the form fields' text inputs and password toggle, and BBTable's filter box, row checkboxes and page buttons. It reaches 3:1 on white and on near-black pages but not on coloured surfaces (see "One scale"); set it to a colour that does where yours differ
   --focus-ring-width: 2px; // as --focus-ring-color
   --focus-ring-offset: 2px; // as --focus-ring-color
   // font family
@@ -344,7 +350,10 @@ What that means in practice:
 - A step reads as `var(--space-m, 1rem)`: with nothing set, a part is the stylesheet it was. A part uses a step only where its old value was exactly that step's default.
 - Values that are not a step (`0.6rem`, `4px`, `0.15rem`, the hand-made shadows ...) are kept exactly, written once in `_tokens.scss` (`fixed()`), and have no custom property. Setting `--space-s` never changes them; to change one, set the part's own variable (`--button-base-padding`, `--button-border-radius`, `--card-border-radius`, `--card-elevation-*`, `--tooltip-*` ...).
 - The loading spinner's turn keeps going when the visitor asks for less motion: it is the only sign that something is loading. Transitions in BBButton, BBModal's close button, BBTable, BBNavbar and BBTooltip stop; BBLoadingSpinner's fade does not.
-- The focus outline replaces the browser's own where a part used to hide it (the form fields' text inputs and BBTable's filter box) and is added to BBLink, BBButton and BBModal's close button. BBModal's container keeps no ring: the script focuses it when it opens, so a ring would circle the whole screen.
+- The focus outline replaces the browser's own where a part used to hide it (the form fields' text inputs and BBTable's filter box) and is added to BBLink, BBButton and BBModal's close button. BBTable's row checkboxes and page buttons and the form fields' password toggle now show it too, instead of an outline fixed at 2px. It shows on `:focus-visible`: a keyboard user sees it, a mouse click on a button or link does not, but a text input shows it on a click as well, because browsers treat a text field as focus-visible however it was focused.
+- The default ring colour `#3b82f6` reaches 3:1 against white (3.68), `#fafafa` (3.52), `#f5f5f5` (3.37), `#181818` (4.83), `#121212` (5.09), `#1e1e1e` (4.53), `#2a2a2a` (3.90), `#333` (3.44) and `#3a3a3a` (3.09). It does not on a coloured surface: the template's primary `#3a71a8` (1.39), the library's `#78cdd7` (2.02), the template's secondary `#f26522` (1.17), its accent `#56c2e8` (1.80), a success green (1.32). That matters where a ring sits on a coloured card, footer or navbar bar (BBCard's primary, secondary and accent backgrounds and footers); set `--focus-ring-color` to a colour that reads there, for example `var(--text-color-primary)` or the page's text colour. BBModal's container keeps no ring: the script focuses it when it opens, so a ring would circle the whole screen.
+- The form fields' read-only plain text (`form_control_plaintext`) also shows the ring when focused, not just the editable inputs.
+- Your own stylesheet can use the same scale: `@use '<path to base_blocks>/src/styles/tokens' as tokens;` gives `tokens.space(m)`, `radius()`, `shadow()`, `motion()`, `easing()` (each returns the `var(--..., default)` text), `space-raw()` and `radius-raw()` (the plain value, for arithmetic), `fixed()`, and the `focus-ring` and `reduce-motion` mixins. An unknown step stops the build with the list of steps. The colours come through it too. The custom property names are written in `_tokens.scss`, this README and `scripts/check-tokens.cjs`.
 - The scale's step names and values are listed in `_tokens.scss`; `npm run lint` checks them, and checks that no part writes a spacing, corner, shadow or transition number of its own.
 
 #### Readable colours

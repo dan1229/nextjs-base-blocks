@@ -32,11 +32,20 @@ $focus-ring-width: 2px;
 $focus-ring-offset: 2px;
 $focus-ring-color: #3b82f6;
 
-@function _step($scale, $map, $step) {
+// The one place a custom property's name is spelled: every var() below goes
+// through it, so renaming the properties (a prefix, say) is this function.
+// The README and scripts/check-tokens.cjs also write the names out.
+@function _prop($name) { @return '--#{$name}'; }
+
+@function _known($scale, $map, $step) {
   @if not map.has-key($map, $step) {
     @error 'Unknown #{$scale} step "#{$step}". Use one of: #{map.keys($map)}.';
   }
-  @return var(--#{$scale}-#{$step}, #{map.get($map, $step)});
+  @return map.get($map, $step);
+}
+
+@function _step($scale, $map, $step) {
+  @return var(#{_prop('#{$scale}-#{$step}')}, #{_known($scale, $map, $step)});
 }
 
 @function space($step) { @return _step('space', $space, $step); }
@@ -45,9 +54,9 @@ $focus-ring-color: #3b82f6;
 @function motion($step) { @return _step('motion', $motion, $step); }
 // The step's plain value, for Sass arithmetic (a var() cannot be multiplied).
 // No custom property is read, so setting one changes nothing here.
-@function space-raw($step) { @return map.get($space, $step); }
-@function radius-raw($step) { @return map.get($radius, $step); }
-@function easing() { @return var(--motion-easing, #{$easing}); }
+@function space-raw($step) { @return _known('space', $space, $step); }
+@function radius-raw($step) { @return _known('radius', $radius, $step); }
+@function easing() { @return var(#{_prop('motion-easing')}, #{$easing}); }
 
 // Values the parts used before the scale that are not a step. Each is kept
 // exactly, so an upgrade changes nothing; none is tunable. A name is the unit,
@@ -101,11 +110,15 @@ $fixed: (
   @return map.get($fixed, $name);
 }
 
-// A visible outline when the element has keyboard focus, never on a mouse click.
+// A visible outline when the element has keyboard focus (:focus-visible). A
+// button or link shows none on a mouse click, but a text input does: browsers
+// treat a text field as focus-visible however it was focused.
+// The default colour reaches 3:1 on white and on near-black pages only; on a
+// brand-coloured surface set --focus-ring-color (see the README).
 @mixin focus-ring {
   &:focus-visible {
-    outline: var(--focus-ring-width, #{$focus-ring-width}) solid var(--focus-ring-color, #{$focus-ring-color});
-    outline-offset: var(--focus-ring-offset, #{$focus-ring-offset});
+    outline: var(#{_prop('focus-ring-width')}, #{$focus-ring-width}) solid var(#{_prop('focus-ring-color')}, #{$focus-ring-color});
+    outline-offset: var(#{_prop('focus-ring-offset')}, #{$focus-ring-offset});
   }
 }
 

@@ -483,7 +483,7 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
     flex-direction: column;
     box-shadow: tokens.fixed(navbar-item-shadow);
     /* need to add small border radius to match the navbar item */
-    border-radius: calc($navbar-item-border-radius + 2px);
+    border-radius: calc($navbar-item-border-radius + #{tokens.fixed(px-2)});
     z-index: 11;
     /*
      * Transparent on purpose, and the border is what draws the panel. The

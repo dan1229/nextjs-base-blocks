@@ -6,7 +6,7 @@ $grey-light: var(--grey-light, #9daeca);
 $grey-dark: var(--grey-dark, #58647a);
 $grey-darkest: var(--grey-darkest, #606775);
 $black: var(--black, #232323);
-$primary-color: var(--primary-color, #{tokens.$primary});
+$primary-color: var(--primary-color, #3f51b5);
 $primary-light-color: var(--primary-light-color, #6573c3);
 $primary-dark-color: var(--primary-dark-color, #303f9f);
 $secondary-color: var(--secondary-color, #f50057);
@@ -456,18 +456,18 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 // Additional hover effects removed - handled by .hover class
 
 // Focus styles for accessibility
-.select_checkbox:focus {
-  outline: 2px solid $primary-color;
-  outline-offset: 2px;
+.select_checkbox {
+  @include tokens.focus-ring;
 }
 
+// Draws only when --primary-color is an "r, g, b" triplet: rgba(var(--x, #hex), a) is invalid CSS,
+// so with a hex colour (every default) the browser applies none. Kept as it was on 2.9.0.
 .filter_input:focus {
   box-shadow: 0 0 0 tokens.fixed(px-3) rgba($primary-color, 0.1);
 }
 
-.pagination_button:focus {
-  outline: 2px solid $primary-color;
-  outline-offset: 2px;
+.pagination_button {
+  @include tokens.focus-ring;
 }
 
 // Print styles
