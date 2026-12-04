@@ -1,0 +1,95 @@
+import BBToast from '../../src/bbtoast';
+
+describe('BBToast Component', () => {
+  it('shows the message and the title', () => {
+    cy.mount(<BBToast title="A title" message="A message" />);
+    cy.contains('A title').should('exist');
+    cy.contains('A message').should('exist');
+  });
+
+  it('accepts a node as the message', () => {
+    cy.mount(<BBToast message={<b data-cy="node">bold</b>} />);
+    cy.get('[data-cy="node"]').should('contain.text', 'bold');
+  });
+
+  it('shows the title above the message', () => {
+    cy.mount(<BBToast title="T" message="M" />);
+    cy.get('[role="status"] p').should('have.length', 2).first().should('have.text', 'T');
+  });
+
+  it('shows no title line when none is given', () => {
+    cy.mount(<BBToast message="Only a message" />);
+    cy.get('[role="status"] p').should('have.length', 1).and('contain.text', 'Only a message');
+  });
+
+  it('is a status for info (the default) and success', () => {
+    cy.mount(<BBToast message="m" />);
+    cy.get('[role="status"]').should('exist');
+    cy.mount(<BBToast message="m" variant="success" />);
+    cy.get('[role="status"]').should('exist');
+    cy.get('[role="alert"]').should('not.exist');
+  });
+
+  it('is an alert for danger and warning', () => {
+    cy.mount(<BBToast message="m" variant="danger" />);
+    cy.get('[role="alert"]').should('exist');
+    cy.mount(<BBToast message="m" variant="warning" />);
+    cy.get('[role="alert"]').should('exist');
+    cy.get('[role="status"]').should('not.exist');
+  });
+
+  it('draws one hidden icon for each variant', () => {
+    for (const variant of ['success', 'warning', 'danger', 'info'] as const) {
+      cy.mount(<BBToast message="m" variant={variant} />);
+      cy.get('svg').should('have.length', 1);
+      cy.get('svg').parent().should('have.attr', 'aria-hidden', 'true');
+    }
+  });
+
+  it('draws no button without onDismiss', () => {
+    cy.mount(<BBToast message="m" />);
+    cy.get('button').should('not.exist');
+  });
+
+  it('draws a button named Dismiss with onDismiss, and calls it on click', () => {
+    const onDismiss = cy.stub();
+    cy.mount(<BBToast message="m" onDismiss={onDismiss} />);
+    cy.get('button[aria-label="Dismiss"]').click();
+    cy.then(() => expect(onDismiss).to.have.been.calledOnce);
+  });
+
+  it('closes on Enter, and is a native button a keyboard reaches (no tabindex, not disabled)', () => {
+    const onDismiss = cy.stub();
+    cy.mount(<BBToast message="m" onDismiss={onDismiss} />);
+    cy.get('button[aria-label="Dismiss"]').should('not.be.disabled');
+    cy.get('button[aria-label="Dismiss"]').invoke('attr', 'tabindex').should('equal', undefined);
+    cy.get('button[aria-label="Dismiss"]').type('{enter}');
+    cy.then(() => expect(onDismiss).to.have.been.calledOnce);
+  });
+
+  it('does not take focus when it appears', () => {
+    cy.mount(<BBToast message="m" onDismiss={() => {}} />);
+    cy.focused().should('not.exist');
+  });
+
+  it('textDismiss renames the button', () => {
+    cy.mount(<BBToast message="m" onDismiss={() => {}} textDismiss="Close" />);
+    cy.get('button[aria-label="Close"]').should('exist');
+    cy.get('button[aria-label="Dismiss"]').should('not.exist');
+  });
+
+  it('applies className to the container', () => {
+    cy.mount(<BBToast message="m" className="mine" />);
+    cy.get('[role="status"]').should('have.class', 'mine');
+  });
+
+  it('keeps its stylesheet on the scale and stops motion for reduced-motion visitors', () => {
+    cy.readFile('src/bbtoast/styles.module.scss').then((scss: string) => {
+      expect(scss).to.include('@include tokens.reduce-motion;');
+      expect(scss).to.include('tokens.shadow(m)');
+      expect(scss).to.include('tokens.radius(m)');
+      expect(scss).to.include('--toast-background-color');
+      expect(scss).to.include('--toast-text-color');
+    });
+  });
+});

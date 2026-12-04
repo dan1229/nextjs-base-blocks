@@ -97,6 +97,7 @@ At the moment, the following components are available:
 - `BBCode`
 - `BBCollapsible`
 - `BBDivider`
+- `BBEmptyState`
 - `BBLabel`
 - `BBLink`
 - `BBLoadingSpinner`
@@ -104,8 +105,10 @@ At the moment, the following components are available:
 - `BBNavbar`
 - `BBNavbarItem`
 - `BBQuote`
+- `BBSkeleton`
 - `BBTable`
 - `BBText`
+- `BBToast`
 - `BBTooltip`
 
 As well as the following 'Form Components':
@@ -233,6 +236,12 @@ html,
   --card-elevation-high: rgba(0, 0, 0, 0.12) 0px 10px 20px, rgba(0, 0, 0, 0.24) 0px 6px 6px;
   // bb divider
   --divider-color-default: rgb(221, 221, 221);
+  // bb skeleton
+  --skeleton-color: rgba(0, 0, 0, 0.08); // the grey of a shape; set a lighter tint in your dark theme block
+  --skeleton-highlight-color: rgba(255, 255, 255, 0.4); // the band that sweeps across a shape (it stops under reduced motion)
+  // bb toast
+  --toast-background-color: var(--card-background-default-color, #ffffff); // the toast's background; follows the card, so the dark theme block already sets it
+  --toast-text-color: var(--text-color-default, #000000); // the toast's message, title, icon and close button; follows the body text
   // bb loading
   --loading-default-variant: default;
   --loading-default-size: md;
@@ -368,8 +377,9 @@ What that means in practice:
 
 - A step reads as `var(--bb-space-m, 1rem)`. Every spacing, corner, shadow and transition value in a part is a step, so setting a step changes every part that reads it. The names carry a `--bb-` prefix so they cannot collide with your own `--space-xs` or `--motion-fast`.
 - A part's own variable still wins over the step it falls back to: `--button-border-radius`, `--button-base-padding`, `--card-border-radius`, `--card-elevation-*`, `--navbar-item-border-radius`, `--navbar-transition`, `--tooltip-*` and a Sass `!default` such as the form fields' `$input-border-radius`. A project that already sets one sees no change from the scale.
-- Four things stay a fixed number on purpose, written once in `_tokens.scss` (`fixed()`): a 2px or 3px offset (a corner's growth inside `calc()` and the table's halo ring), margins in `em` that follow the font size, and the navbar's five-ring rainbow shadow. Each is no step: setting a step never changes them. `0`, a `50%` circle and the loading spinner's turn are plain too.
-- The loading spinner's turn keeps going when the visitor asks for less motion: it is the only sign that something is loading. Transitions in BBButton, BBModal's close button, BBTable, BBNavbar and BBTooltip stop; BBLoadingSpinner's fade does not.
+- Five things stay a fixed number on purpose, written once in `_tokens.scss` (`fixed()`): a 2px or 3px offset (a corner's growth inside `calc()` and the table's halo ring), margins in `em` that follow the font size, BBSkeleton's 1.2s shimmer, and the navbar's five-ring rainbow shadow. Each is no step: setting a step never changes them. `0`, a `50%` circle and the loading spinner's turn are plain too.
+- The loading spinner's turn keeps going when the visitor asks for less motion: it is the only sign that something is loading. Transitions in BBButton, BBModal's close button, BBTable, BBNavbar, BBTooltip, BBToast and BBSkeleton's shimmer stop; BBLoadingSpinner's fade does not.
+- BBToast has no slide or fade of its own, so a toast appears at once; where it sits and for how long is your toast library's job. BBSkeleton's shapes stay grey when the shimmer stops.
 - The focus outline replaces the browser's own where a part used to hide it (the form fields' text inputs and BBTable's filter box) and is added to BBLink, BBButton and BBModal's close button. BBTable's row checkboxes and page buttons and the form fields' password toggle now show it too, instead of an outline fixed at 2px. It shows on `:focus-visible`: a keyboard user sees it, a mouse click on a button or link does not, but a text input shows it on a click as well, because browsers treat a text field as focus-visible however it was focused.
 - Upgrading from 2.9.0 with nothing set, a few values move to the nearest step (a tie goes to the larger one):
   - Shadows: every elevation of BBAlert, BBButton, BBCard and BBNavbar, BBCard's and BBButton's hover shadow, the navbar dropdowns and mobile menu and BBTooltip now use the three scale shadows, so they look softer and simpler (most were two layers). Three steps cover four elevations, so BBCard's default and low elevations are now the same shadow. The dropdowns and the mobile menu, a dark 2px halo before, take the medium step. A medium or high BBButton or BBCard lifts to the next step on hover instead of going flatter.

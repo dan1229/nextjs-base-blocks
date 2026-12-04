@@ -92,7 +92,9 @@ const behaviour = [
   { file: 'src/form_components/styles.module.scss', ring: 'form fields', rings: 3 },
   { file: 'src/bbtable/styles.module.scss', ring: 'BBTable', rings: 3, motion: 'BBTable', motions: 3 },
   { file: 'src/bbnavbar/styles.module.scss', motion: 'BBNavbar', motions: 4 },
-  { file: 'src/bbtooltip/styles.module.scss', motion: 'BBTooltip', motions: 1 }
+  { file: 'src/bbtooltip/styles.module.scss', motion: 'BBTooltip', motions: 1 },
+  { file: 'src/bbtoast/styles.module.scss', motion: 'BBToast', motions: 1 },
+  { file: 'src/bbskeleton/styles.module.scss', motion: 'BBSkeleton', motions: 1 }
 ];
 const countIn = (css, re) => (css.match(re) || []).length;
 const RING = /:focus-visible \{\s*outline: var\(--bb-focus-ring-width, [^)]*\) solid var\(--bb-focus-ring-color, [^)]*\);\s*outline-offset: var\(--bb-focus-ring-offset, [^)]*\);/g;
@@ -105,6 +107,15 @@ for (const [file, css] of Object.entries(compiled)) {
   check(`${file} holds ${row.rings || 0} focus ring rule(s)`, rings === (row.rings || 0), rings);
   check(`${file} holds ${row.motions || 0} reduced-motion rule(s)`, motions === (row.motions || 0), motions);
 }
+
+// BBSkeleton's shimmer is the one animation outside the spinner: a sweep at the fixed 1.2s pace
+// that stops under reduced motion (counted above). BBToast has none: it shows with no slide.
+const shimmer = compiled['src/bbskeleton/styles.module.scss'] || '';
+check('BBSkeleton sweeps once every 1.2s, forever', /animation: [\w-]*shimmer 1\.2s linear infinite;/.test(shimmer), shimmer);
+check('BBSkeleton leaves its shapes in place when the sweep stops (the reduced-motion rule sets only transition and animation)',
+  !/prefers-reduced-motion: reduce\) \{[^}]*(background|opacity|display)/.test(shimmer));
+const toastCss = (compiled['src/bbtoast/styles.module.scss'] || '').replace(/@media \(prefers-reduced-motion: reduce\) \{[^}]*\}[^}]*\}/g, '');
+check('BBToast has no transition or animation of its own', !/(transition|animation)\s*:/.test(toastCss), toastCss);
 
 // no spacing, corner, shadow or animation number of a part's own (the ticket's check, as code).
 // Read declaration by declaration, not line by line: a value that runs over several lines or sits

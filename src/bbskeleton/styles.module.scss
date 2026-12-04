@@ -1,0 +1,66 @@
+@use '../styles/tokens' as tokens;
+
+// --skeleton-color: the grey of a shape. --skeleton-highlight-color: the band that sweeps across it.
+$skeleton-color: var(--skeleton-color, rgba(0, 0, 0, 0.08));
+$skeleton-highlight-color: var(--skeleton-highlight-color, rgba(255, 255, 255, 0.4));
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+.container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: tokens.space(xs);
+  width: 100%;
+}
+
+// the label: out of sight, still read aloud
+.hidden_label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.shape {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  background-color: $skeleton-color;
+  // the sweep: a band of highlight over the grey. At rest (reduced motion) the band sits off to one side, out of view.
+  background-image: linear-gradient(90deg, transparent 40%, $skeleton-highlight-color 50%, transparent 60%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  animation: shimmer tokens.fixed(s-1p2) linear infinite;
+  @include tokens.reduce-motion;
+}
+
+.shape_text {
+  height: 1rem;
+  border-radius: tokens.radius(s);
+}
+
+.shape_block {
+  width: 100%;
+  height: 4rem;
+  border-radius: tokens.radius(m);
+}
+
+.shape_circle {
+  width: 3rem;
+  height: 3rem;
+  border-radius: tokens.radius(full);
+}

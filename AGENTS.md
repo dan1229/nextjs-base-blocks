@@ -16,8 +16,8 @@ This file provides comprehensive guidance for coding agents working in this repo
 - **CSS Variables**: Extensive customization without touching component code
 
 ### Component Inventory
-**Core UI Components (16):**
-- BBAlert, BBButton, BBCard, BBCode, BBCollapsible, BBDivider, BBLabel, BBLink, BBLoadingSpinner, BBModal, BBNavbar, BBNavbarItem, BBQuote, BBTable, BBText, BBTooltip
+**Core UI Components (19):**
+- BBAlert, BBButton, BBCard, BBCode, BBCollapsible, BBDivider, BBEmptyState, BBLabel, BBLink, BBLoadingSpinner, BBModal, BBNavbar, BBNavbarItem, BBQuote, BBSkeleton, BBTable, BBText, BBToast, BBTooltip
 
 **Form Components (8):**
 - BBFieldBase, BBFieldCheckbox, BBFieldFile, BBFieldNumber, BBFieldSelect, BBFieldSelectCard, BBFieldSelectMultiple, BBFieldText

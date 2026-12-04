@@ -63,6 +63,7 @@ $focus-ring-color: #3b82f6;
 //   px-2, px-3: a 2px or 3px offset - the growth of a rounded corner inside calc(),
 //     and the width of the table's halo ring (a coloured ring, not a drop shadow)
 //   em-0p5, em-1: margins that follow the element's own font size, which a rem step cannot
+//   s-1p2: BBSkeleton's shimmer sweep, 1.2s - a pace of its own, not a transition step
 //   navbar-shadow-rainbow: five coloured rings, a decoration with no depth to snap
 // A name is the unit, then the number with `p` for the point (em-0p5 is 0.5em).
 $fixed: (
@@ -70,6 +71,7 @@ $fixed: (
   px-3: 3px,
   em-0p5: 0.5em,
   em-1: 1em,
+  s-1p2: 1.2s,
   navbar-shadow-rainbow: string.unquote('rgb(85, 91, 255) 0px 0px 0px 3px, rgb(31, 193, 27) 0px 0px 0px 6px, rgb(255, 217, 19) 0px 0px 0px 9px, rgb(255, 156, 85) 0px 0px 0px 12px, rgb(255, 85, 85) 0px 0px 0px 15px')
 );
 

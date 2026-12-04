@@ -1,0 +1,77 @@
+@use '../styles/tokens' as tokens;
+
+// --toast-background-color: the card background. --toast-text-color: the body text colour.
+// Both follow the dark theme through the tokens they default to.
+$toast-background-color: var(--toast-background-color, var(--card-background-default-color, #ffffff));
+$toast-text-color: var(--toast-text-color, var(--text-color-default, #000000));
+
+.container {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: tokens.space(s);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  padding: tokens.space(s);
+  background-color: $toast-background-color;
+  color: $toast-text-color;
+  border-left: 4px solid transparent;
+  border-radius: tokens.radius(m);
+  box-shadow: tokens.shadow(m);
+  // a toast has no slide or fade of its own; nothing to stop, and the mixin keeps it that way
+  @include tokens.reduce-motion;
+}
+
+// the message, title and icon read the toast's own text colour, not BBText's
+.container .content > * {
+  margin: 0;
+  color: $toast-text-color;
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: $toast-text-color;
+}
+
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: tokens.space(xxs);
+}
+
+// the close button: the icon takes the toast's text colour in every state
+.container .dismiss {
+  flex: none;
+  background-color: transparent;
+
+  span,
+  svg {
+    color: $toast-text-color;
+  }
+}
+
+/*
+  * COLOR
+  * the left edge carries the variant; the icon and the words carry it too, so colour alone says nothing
+  */
+.color_success {
+  border-left-color: var(--success-color, #{tokens.$success});
+}
+
+.color_warning {
+  border-left-color: var(--warning-color, #{tokens.$warning});
+}
+
+.color_danger {
+  border-left-color: var(--danger-color, #{tokens.$danger});
+}
+
+.color_info {
+  border-left-color: var(--info-color, #{tokens.$info});
+}

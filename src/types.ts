@@ -24,6 +24,11 @@ export type TBBAlertElevation = 'none' | 'low' | 'medium' | 'high';
 export type TBBAlertTextAlignment = 'left' | 'center' | 'right';
 
 /**
+ * BBSkeleton
+ */
+export type TBBSkeletonVariant = 'text' | 'block' | 'circle';
+
+/**
  * BBButton
  */
 export type TBBButtonType = 'submit' | 'button' | 'reset';

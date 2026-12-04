@@ -230,14 +230,45 @@ check('the navbar title reads --navbar-title-color first, then the primary text 
   colorOf(navbar, '.brand .textTitleDefault') === `var(--navbar-title-color, ${colorOf(text, '.primary')})`,
   `${colorOf(navbar, '.brand .textTitleDefault')} vs ${colorOf(text, '.primary')}`);
 
+// BBToast: words and icons take --toast-text-color on --toast-background-color. Unset, those are the
+// body text and card background. Checked here for the library's own defaults and for the template's
+// light and dark pairs (client/styles/globals.scss: text rgb(24, 24, 24) on #ffffff; text on dark
+// rgb(255, 255, 255) on the dark card rgb(50, 50, 50)); a project sets its own pair in its theme blocks.
+const toast = rules(compileModule('src/bbtoast/styles.module.scss'));
+const firstOf = (sel, prop) => declared(toast.find((x) => x.selectors.includes(sel)).body, prop); // the first rule, not the reduced-motion copy after it
+const toastText = firstOf('.container', 'color');
+check('the toast reads --toast-text-color on --toast-background-color, falling back to the body text and card',
+  toastText === 'var(--toast-text-color, var(--text-color-default, #000000))' &&
+    firstOf('.container', 'background-color') === 'var(--toast-background-color, var(--card-background-default-color, #ffffff))',
+  toastText);
+check('the toast message, title, icon and close button take the toast text colour',
+  ['.container .content > *', '.icon', '.container .dismiss span', '.container .dismiss svg'].every((sel) => firstOf(sel, 'color') === toastText),
+  ['.container .content > *', '.icon', '.container .dismiss span', '.container .dismiss svg'].map((sel) => firstOf(sel, 'color')).join(' | '));
+for (const [name, fg, bg] of [
+  ['the library defaults (#000000 on #ffffff)', '#000000', '#ffffff'],
+  ['the template, light (rgb(24, 24, 24) on #ffffff)', 'rgb(24, 24, 24)', '#ffffff'],
+  ['the template, dark (#ffffff on rgb(50, 50, 50))', '#ffffff', 'rgb(50, 50, 50)']
+]) {
+  const [f, b] = [fg, bg].map((c) => (c.startsWith('#') ? hex(c) : parse(c)));
+  check(`toast text on the toast background, ${name}, reaches 4.5`, ratio(f, b) >= 4.5, ratio(f, b).toFixed(2));
+  near(`the partial measures it the same: ${name}`, `contrast.contrast-ratio(${fg}, ${bg})`, ratio(f, b));
+}
+// the empty state's words are BBText on the page, and its icon takes the body text colour: the same pair
+const empty = rules(compileModule('src/bbempty_state/styles.module.scss'));
+check('the empty state icon takes the body text colour', colorOf(empty, '.icon') === 'var(--text-color-default, #000000)', colorOf(empty, '.icon'));
+// the skeleton paints no words (its label is hidden text and its shapes are aria-hidden, so there is no text pair);
+// its grey is a tint of the text colour over the page
+const skeleton = rules(compileModule('src/bbskeleton/styles.module.scss'));
+check('the skeleton label is hidden, not coloured', colorOf(skeleton, '.hidden_label') === null);
+
 // the README lists every one of these tokens
 const readmeText = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-const documented = ['--navbar-title-color', '--button-inverse-primary-text-color', '--button-inverse-secondary-text-color',
+const documented = ['--toast-background-color', '--toast-text-color', '--skeleton-color', '--skeleton-highlight-color', '--navbar-title-color', '--button-inverse-primary-text-color', '--button-inverse-secondary-text-color',
   '--button-inverse-accent-text-color', '--text-color-primary-hover', '--text-color-secondary-hover', '--text-color-accent-hover',
   ...['primary', 'secondary', 'accent'].flatMap((v) => [`--button-inverse-${v}-hover-text-color`, `--button-inverse-${v}-focus-text-color`,
     `--button-${v}-hover-text-color`, `--button-${v}-focus-text-color`])];
 const undocumented = documented.filter((t) => !readmeText.includes(`${t}:`));
-check('the README documents the title, button state and hover text tokens', undocumented.length === 0, undocumented.join(', '));
+check('the README documents the title, button state, hover text, toast and skeleton tokens', undocumented.length === 0, undocumented.join(', '));
 
 if (failures > 0) {
   console.error(`${failures} contrast check(s) failed (sass ${sass.info.split('\t')[1]})`);

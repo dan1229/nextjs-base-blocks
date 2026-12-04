@@ -1,0 +1,27 @@
+@use '../styles/tokens' as tokens;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: tokens.space(s);
+  padding: tokens.space(xl) tokens.space(m);
+  text-align: center;
+}
+
+.container > p {
+  margin: 0;
+  max-width: 32rem;
+}
+
+.icon {
+  display: flex;
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--text-color-default, #000000);
+}
+
+.title {
+  margin: 0;
+}
