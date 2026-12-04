@@ -61,7 +61,10 @@ export default defineConfig({
         },
         plugins: [
           new webpack.NormalModuleReplacementPlugin(/\.module\.(scss|sass|css)$/, (resource: any) => {
-            resource.request = 'data:text/javascript,export default new Proxy({}, { get: () => "" });';
+            // every style class is empty in the run, except BBCard's elevation classes, which come back as their
+            // own name so a spec can see which elevation the card chose (nothing else in the run reads them)
+            const keep = /[\\/]bbcard$/.test(resource.context) ? 'String(k).startsWith("elevation_") ? k : ""' : '""';
+            resource.request = `data:text/javascript,export default new Proxy({}, { get: (_, k) => ${keep} });`;
           }),
           // Mock next/navigation for component testing
           new webpack.NormalModuleReplacementPlugin(/^next\/navigation$/, (resource: any) => {

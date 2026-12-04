@@ -81,14 +81,6 @@ $navbar-item-text-underline-offset-active: var(--navbar-item-text-underline-offs
     // stays visible where it crosses a light active pill (a neighbour's, in the small-screen menu).
     @include tokens.focus-ring-halo(var(--bg-color, #ffffff));
 
-    // A later item is positioned (.dropdownContainer) and paints over the earlier one's ring, its
-    // border and fill hiding the bottom edge of the ring of the link above it. The focused link
-    // takes a stacking position of its own so its ring is drawn on top; nothing moves.
-    &:focus-visible {
-      position: relative;
-      z-index: 1;
-    }
-
     * {
       padding: $navbar-item-padding;
     }
@@ -239,6 +231,15 @@ $navbar-item-text-underline-offset-active: var(--navbar-item-text-underline-offs
   .navbarItemBase {
     width: 100% !important;
   }
+}
+
+// A later item is positioned (.dropdownContainer) and paints over the earlier one's ring, its border and
+// fill hiding the bottom edge of the ring of the link above it. The item holding the focused link takes a
+// stacking position of its own (it is already positioned, so nothing moves and the link itself stays
+// unpositioned: a consumer's absolutely positioned badge in the title keeps its containing block). The
+// raise stays below .dropdownContent's z-index so an open panel still covers it.
+.dropdownContainer:has(a:focus-visible) {
+  z-index: 1;
 }
 
 .dropdownContainer {

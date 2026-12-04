@@ -84,11 +84,20 @@ describe('BBCard Component Tests', () => {
       if (elevation) {
         it(`renders with elevation="${elevation}"`, () => {
           cy.mount(<BBCard elevation={elevation}>Test content</BBCard>);
-          cy.get('div').should('exist');
-          // Add specific elevation class checks
+          // The run stubs every stylesheet, so a card's classes are empty - except the elevation ones (see
+          // cypress.config.ts), which come back as their own name: the card carries the one class its prop picks.
+          cy.get('div').should('have.class', `elevation_${elevation}`);
+          elevations.forEach((other) => {
+            if (other && other !== elevation) cy.get('div').should('not.have.class', `elevation_${other}`);
+          });
         });
       }
     });
+  });
+
+  it('takes the medium elevation when none is given', () => {
+    cy.mount(<BBCard>Test content</BBCard>);
+    cy.get('div').should('have.class', 'elevation_medium');
   });
 
   describe('Border Options', () => {

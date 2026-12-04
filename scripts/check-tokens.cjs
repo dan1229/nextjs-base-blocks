@@ -113,13 +113,21 @@ for (const [file, css] of Object.entries(compiled)) {
   check(`${file} holds ${row.motions || 0} reduced-motion rule(s)`, motions === (row.motions || 0), motions);
 }
 
-// A focused navbar link paints above the items after it. Each item is positioned (.dropdownContainer), so a later
-// one paints over the ring of the link above it and its border hides that ring's bottom edge in the small-screen
-// menu. The Cypress run stubs every stylesheet and the contrast script cannot see paint order, so the compiled rule is read here.
+// An item holding a focused link paints above the items after it. Each item is positioned (.dropdownContainer), so a
+// later one paints over the ring of the link above it and its border hides that ring's bottom edge in the small-screen
+// menu. The raise is on the item, not the link: a positioned link would become the containing block of a consumer's
+// absolutely positioned badge in the title. The Cypress run stubs every stylesheet and the contrast script cannot see
+// paint order, so the compiled rules are read here.
 const itemCss = compiled['src/bbnavbar_item/styles.module.scss'] || '';
-const focusRules = [...itemCss.matchAll(/\.navbarItemBase a:focus-visible \{([^{}]*)\}/g)].map((m) => m[1]).join('\n');
-check('a focused navbar link is positioned and raised above its neighbours (z-index at least 1)',
-  /position: relative;/.test(focusRules) && /z-index: [1-9]\d*;/.test(focusRules), focusRules);
+const ruleBody = (css, selector) => [...css.matchAll(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^{}]*)\\}`, 'g'))].map((m) => m[1]).join('\n');
+const zOf = (body) => { const m = /z-index: (\d+);/.exec(body); return m ? Number(m[1]) : null; };
+const raiseRules = ruleBody(itemCss, '.dropdownContainer:has(a:focus-visible)');
+const panelZ = zOf(ruleBody(itemCss, '.dropdownContent'));
+const raiseZ = zOf(raiseRules);
+check('the item holding a focused navbar link is positioned', /position: relative;/.test(ruleBody(itemCss, '.dropdownContainer')));
+check('a focused navbar link\'s item is raised above its neighbours (z-index at least 1)', raiseZ !== null && raiseZ >= 1, raiseRules);
+check('the raise stays below the dropdown panel, so an open panel still covers a focused link', raiseZ !== null && panelZ !== null && raiseZ < panelZ, `${raiseZ} vs panel ${panelZ}`);
+check('the focused link itself is not positioned (a badge in its title keeps its containing block)', !/position:/.test(ruleBody(itemCss, '.navbarItemBase a:focus-visible')), ruleBody(itemCss, '.navbarItemBase a:focus-visible'));
 
 // BBSkeleton's shimmer is the one animation outside the spinner: a sweep at the fixed 1.2s pace
 // that stops under reduced motion (counted above). BBToast has none: it shows with no slide.

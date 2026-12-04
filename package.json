@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "classnames": "2.5.1",
-    "js-cookie": "3.0.6",
+    "js-cookie": "3.0.8",
     "next": "14.2.30",
     "react": "18.3.1",
     "react-dom": "18.3.1",

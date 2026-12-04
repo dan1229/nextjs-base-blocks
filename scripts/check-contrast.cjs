@@ -16,12 +16,13 @@ function run (expr) {
   return /x: (.*);/.exec(css)[1];
 }
 
-function check (name, ok, got) {
+// label: what a passing line starts with ('known' for a documented shortfall that must stay exactly as it is)
+function check (name, ok, got, label = 'ok  ') {
   if (!ok) {
     failures += 1;
     console.error(`FAIL ${name}${got === undefined ? '' : ` (got ${got})`}`);
   } else {
-    console.log(`ok   ${name}`);
+    console.log(`${label} ${name}`);
   }
 }
 
@@ -307,6 +308,10 @@ const RING_THEMES = {
   'template, light': { '--bb-focus-ring-color': 'var(--text-color-default)', '--text-color-default': 'rgb(24, 24, 24)', '--bg-color': 'rgb(245, 246, 248)' },
   'template, dark': { '--bb-focus-ring-color': 'var(--text-color-default)', '--text-color-default': 'rgb(255, 255, 255)', '--bg-color': 'rgb(25, 25, 25)' }
 };
+// The surfaces are hard-coded copies, not read from the compiled CSS, so they drift if their source changes. The
+// template's come from client/styles/globals.scss (page, card, bar, and the primary the pill is lightened from).
+// The library defaults are the Sass fallbacks: page and card #ffffff (no --bg-color), bar --navbar-background-color
+// #dddddd (src/bbnavbar/styles.module.scss), pill --bg-dark-color #1c1c1c (src/bbnavbar_item/styles.module.scss).
 const SURFACES = {
   'template, light': { page: 'rgb(245, 246, 248)', card: 'rgb(250, 250, 250)', bar: '#3a71a8', pill: 'rgb(214, 228, 241)' },
   'template, dark': { page: 'rgb(25, 25, 25)', card: 'rgb(50, 50, 50)', bar: 'rgb(54, 54, 54)', pill: 'rgb(214, 228, 241)' },
@@ -317,8 +322,8 @@ const ringItem = rules(compileModule('src/bbnavbar_item/styles.module.scss'));
 const ringButton = rules(compileModule('src/bbbutton/styles.module.scss'));
 const ringFields = rules(compileModule('src/form_components/styles.module.scss'));
 const FLOOR = 3; // WCAG 2.2 non-text contrast
-for (const theme of ['template, light', 'template, dark']) {
-  const vars = RING_THEMES[theme]; const s = SURFACES[theme];
+for (const theme of Object.keys(SURFACES)) {
+  const vars = RING_THEMES[theme] || {}; const s = SURFACES[theme]; // no theme vars: the library's own fallbacks
   const link = ringOutline(ringLink, '.no_underline:focus-visible');
   const item = ringOutline(ringItem, '.navbarItemBase a:focus-visible');
   const ring = colorValue(resolveVars(link.outer, vars));
@@ -329,6 +334,12 @@ for (const theme of ['template, light', 'template, dark']) {
   // one band always reads against each colour the ring can lie across: the bar, the active pill, the page
   for (const surface of ['bar', 'pill', 'page']) {
     const best = Math.max(ratio(ring, colorValue(s[surface])), ratio(halo, colorValue(s[surface])));
+    // the one known shortfall: the default ring colour on the library's default #dddddd bar is 2.71, named in the
+    // README beside the other coloured surfaces; it is asserted to stay at that number, not hidden
+    if (theme === 'library defaults' && surface === 'bar') {
+      check(`navbar link ring, ${theme}: against the bar it is the documented 2.71 (below ${FLOOR}:1, see the README)`, best.toFixed(2) === '2.71', best.toFixed(2), 'known');
+      continue;
+    }
     check(`navbar link ring, ${theme}: a band reaches ${FLOOR}:1 against the ${surface}`, best >= FLOOR, best.toFixed(2));
   }
 }
