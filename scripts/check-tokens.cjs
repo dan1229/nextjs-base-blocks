@@ -57,7 +57,7 @@ check('fixed(navbar-shadow-rainbow) is the plain five-ring shadow, no var()', va
 const ring = run('a { @include tokens.focus-ring; }');
 check('focus-ring draws on :focus-visible only', /a:focus-visible \{/.test(ring) && !/a:focus \{/.test(ring), ring);
 check('focus-ring reads width, colour and offset with their defaults',
-  ring.includes('outline: var(--bb-focus-ring-width, 2px) solid var(--bb-focus-ring-color, #3b82f6);') && ring.includes('outline-offset: var(--bb-focus-ring-offset, 2px);'), ring);
+  ring.includes('outline: var(--bb-focus-ring-width, 2px) solid var(--bb-focus-ring-color, #377ae7);') && ring.includes('outline-offset: var(--bb-focus-ring-offset, 2px);'), ring);
 const halo = run('a { @include tokens.focus-ring-halo(#fff); }');
 check('focus-ring-halo draws a box-shadow on :focus-visible, offset plus two ring widths wide, in the halo colour',
   /a:focus-visible \{\s*box-shadow: 0 0 0 calc\(var\(--bb-focus-ring-offset, 2px\) \+ var\(--bb-focus-ring-width, 2px\) \* 2\) var\(--bb-focus-ring-halo-color, #fff\);/.test(halo) && !/a:focus \{/.test(halo), halo);

@@ -16,13 +16,12 @@ function run (expr) {
   return /x: (.*);/.exec(css)[1];
 }
 
-// label: what a passing line starts with ('known' for a documented shortfall that must stay exactly as it is)
-function check (name, ok, got, label = 'ok  ') {
+function check (name, ok, got) {
   if (!ok) {
     failures += 1;
     console.error(`FAIL ${name}${got === undefined ? '' : ` (got ${got})`}`);
   } else {
-    console.log(`${label} ${name}`);
+    console.log(`ok   ${name}`);
   }
 }
 
@@ -334,12 +333,6 @@ for (const theme of Object.keys(SURFACES)) {
   // one band always reads against each colour the ring can lie across: the bar, the active pill, the page
   for (const surface of ['bar', 'pill', 'page']) {
     const best = Math.max(ratio(ring, colorValue(s[surface])), ratio(halo, colorValue(s[surface])));
-    // the one known shortfall: the default ring colour on the library's default #dddddd bar is 2.71, named in the
-    // README beside the other coloured surfaces; it is asserted to stay at that number, not hidden
-    if (theme === 'library defaults' && surface === 'bar') {
-      check(`navbar link ring, ${theme}: against the bar it is the documented 2.71 (below ${FLOOR}:1, see the README)`, best.toFixed(2) === '2.71', best.toFixed(2), 'known');
-      continue;
-    }
     check(`navbar link ring, ${theme}: a band reaches ${FLOOR}:1 against the ${surface}`, best >= FLOOR, best.toFixed(2));
   }
 }

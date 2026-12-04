@@ -29,7 +29,7 @@ $motion: (fast: 120ms, base: 200ms, slow: 320ms);
 $easing: cubic-bezier(0.2, 0, 0, 1);
 $focus-ring-width: 2px;
 $focus-ring-offset: 2px;
-$focus-ring-color: #3b82f6;
+$focus-ring-color: #377ae7;
 
 // The one place a custom property's name is spelled: every var() below goes
 // through it, and it adds the --bb- prefix that keeps the names clear of a

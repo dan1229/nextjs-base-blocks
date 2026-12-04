@@ -393,7 +393,7 @@
 - **`--border-width` sets every part's border width.**
   - Unset, each part keeps its own; `0` removes borders, and form fields, unchecked checkboxes and radios lose their only edge.
 - **Navbar link focus ring: set `--bb-focus-ring-halo-color` if your page colour is not `--bg-color`.**
-  - The ring is edged in this colour so it shows on the active pill, and the default ring colour `#3b82f6` falls below 3:1 on coloured surfaces, so set `--bb-focus-ring-color` there too.
+  - The ring is edged in this colour so it shows on the active pill, and the default ring colour falls below 3:1 on coloured surfaces, so set `--bb-focus-ring-color` there too.
 - **A focused navbar link's item is raised so its ring is not covered, using `:has()`.**
   - In a browser without `:has()` the ring can still be hidden by the next item; nothing else changes.
 - **`BBTable` keeps ticks by row, not by position.**
@@ -408,6 +408,8 @@
   - The dialog takes and returns focus, keeps Tab inside and closes on Escape; the help bubble opens on focus and click; `BBButton` takes `ariaLabel` and `ariaDescribedBy`.
 - **`npm run lint` checks more, and the test run no longer skips specs.**
   - It lints the specs and scripts, type-checks the specs and runs the contrast and token checks; every form field has a spec and a spec that runs no tests fails the run.
+- **The default focus ring is darker, so it shows on the default navbar bar.**
+  - `#3b82f6` becomes `#377ae7`; a project that sets its own `--bb-focus-ring-color` is not affected.
 
 -------------------------------------------------------
 
