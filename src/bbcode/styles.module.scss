@@ -1,3 +1,5 @@
+@use '../styles/tokens' as tokens;
+
 /*
  * BBCode
  *
@@ -7,8 +9,8 @@
  */
 
 .code {
-  padding: 0.1rem 0.4rem;
-  border-radius: 4px;
+  padding: tokens.fixed(rem-0p1) tokens.fixed(rem-0p4);
+  border-radius: tokens.fixed(px-4);
   background-color: rgba(128, 128, 128, 0.12);
   border: 1px solid rgba(128, 128, 128, 0.25);
   white-space: nowrap;
@@ -16,8 +18,8 @@
 
 .pre {
   margin: 0;
-  padding: 1rem;
-  border-radius: 6px;
+  padding: tokens.space(m);
+  border-radius: tokens.fixed(px-6);
   overflow-x: auto;
   background-color: rgba(128, 128, 128, 0.15);
   border: 1px solid rgba(128, 128, 128, 0.25);

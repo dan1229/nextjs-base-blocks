@@ -1,10 +1,12 @@
+@use '../styles/tokens' as tokens;
+
 $white: var(--white, #ffffff);
 $grey-lightest: var(--grey-lightest, #a9bcde);
 $grey-light: var(--grey-light, #9daeca);
 $grey-dark: var(--grey-dark, #58647a);
 $grey-darkest: var(--grey-darkest, #606775);
 $black: var(--black, #232323);
-$primary-color: var(--primary-color, #3f51b5);
+$primary-color: var(--primary-color, #{tokens.$primary});
 $primary-light-color: var(--primary-light-color, #6573c3);
 $primary-dark-color: var(--primary-dark-color, #303f9f);
 $secondary-color: var(--secondary-color, #f50057);
@@ -29,7 +31,7 @@ $info-dark-color: var(--info-dark-color, #1976d2);
 $card-background-default-color: var(--card-background-default-color, #ffffff);
 $card-border-default-color: var(--card-border-default-color, #e0e0e0);
 
-$border-radius: var(--card-border-radius, 8px);
+$border-radius: var(--card-border-radius, #{tokens.fixed(px-8)});
 $border-thickness: var(--card-border-thickness, 2px);
 $elevation-default: var(
   --card-elevation-default,
@@ -70,7 +72,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 3rem;
+  padding: tokens.space(xxl);
   background-color: $card-background-default-color;
   color: $grey-dark;
 }
@@ -84,7 +86,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 3rem;
+  padding: tokens.space(xxl);
   background-color: $card-background-default-color;
   color: $grey-dark;
 }
@@ -121,7 +123,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 }
 
 .th {
-  padding: 0.75rem;
+  padding: tokens.space(s);
   text-align: left;
   font-weight: 600;
   color: $grey-darkest;
@@ -147,13 +149,14 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: tokens.space(xs);
 }
 
 .sort_icon {
   opacity: 0.5;
   font-size: 0.75rem;
-  transition: opacity 0.2s;
+  transition: opacity tokens.motion(base);
+  @include tokens.reduce-motion;
 
   .sortable:hover & {
     opacity: 0.8;
@@ -167,25 +170,26 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 // Filter input
 .filter_input {
   width: 100%;
-  margin-top: 0.5rem;
-  padding: 0.25rem;
+  margin-top: tokens.space(xs);
+  padding: tokens.space(xxs);
   border: 1px solid $card-border-default-color;
   border-radius: $border-radius;
   font-size: 0.75rem;
   background-color: $white;
 
   &:focus {
-    outline: none;
     border-color: $primary-color;
-    box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+    box-shadow: 0 0 0 tokens.fixed(px-2) rgba($primary-color, 0.2);
   }
+  @include tokens.focus-ring;
 }
 
 // Table body
 .tbody {
   .tr {
     border-bottom: 1px solid $card-border-default-color;
-    transition: background-color 0.15s ease;
+    transition: background-color tokens.motion(fast) ease;
+    @include tokens.reduce-motion;
 
     &:last-child {
       border-bottom: none;
@@ -202,7 +206,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 }
 
 .td {
-  padding: 0.75rem;
+  padding: tokens.space(s);
   vertical-align: top;
   color: $grey-darkest;
   background-color: $table-cell-bg;
@@ -211,7 +215,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 // Selection column
 .select_column {
   width: 40px;
-  padding: 0.75rem 0.5rem;
+  padding: tokens.space(s) tokens.space(xs);
   text-align: center;
 }
 
@@ -252,7 +256,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 
   .th,
   .td {
-    padding: 0.5rem;
+    padding: tokens.space(xs);
   }
 }
 
@@ -261,7 +265,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 
   .th,
   .td {
-    padding: 0.75rem;
+    padding: tokens.space(s);
   }
 }
 
@@ -270,7 +274,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 
   .th,
   .td {
-    padding: 1rem;
+    padding: tokens.space(m);
   }
 }
 
@@ -310,10 +314,11 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 }
 
 .mobile_card {
-  padding: 1rem;
+  padding: tokens.space(m);
   border-bottom: 1px solid $card-border-default-color;
   background-color: $white;
-  transition: background-color 0.15s ease;
+  transition: background-color tokens.motion(fast) ease;
+  @include tokens.reduce-motion;
 
   &:last-child {
     border-bottom: none;
@@ -333,8 +338,8 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 }
 
 .mobile_select {
-  margin-bottom: 0.75rem;
-  padding-bottom: 0.75rem;
+  margin-bottom: tokens.space(s);
+  padding-bottom: tokens.space(s);
   border-bottom: 1px solid $card-border-default-color;
 }
 
@@ -342,8 +347,8 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 0.25rem 0;
-  gap: 1rem;
+  padding: tokens.space(xxs) 0;
+  gap: tokens.space(m);
 
   &:not(:last-child) {
     border-bottom: 1px solid rgba($card-border-default-color, 0.5);
@@ -369,8 +374,8 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem;
+  gap: tokens.space(m);
+  padding: tokens.space(m);
   background-color: $table-header-bg;
   border-top: 1px solid $card-border-default-color;
 }
@@ -396,11 +401,11 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
     }
 
     .pagination {
-      padding: 0.75rem;
+      padding: tokens.space(s);
     }
 
     .pagination_button {
-      padding: 0.375rem 0.75rem;
+      padding: tokens.fixed(rem-0p375) tokens.space(s);
       font-size: 0.75rem;
     }
   }
@@ -417,11 +422,11 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
     }
 
     .pagination {
-      padding: 0.75rem;
+      padding: tokens.space(s);
     }
 
     .pagination_button {
-      padding: 0.375rem 0.75rem;
+      padding: tokens.fixed(rem-0p375) tokens.space(s);
       font-size: 0.75rem;
     }
   }
@@ -438,11 +443,11 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
     }
 
     .pagination {
-      padding: 0.75rem;
+      padding: tokens.space(s);
     }
 
     .pagination_button {
-      padding: 0.375rem 0.75rem;
+      padding: tokens.fixed(rem-0p375) tokens.space(s);
       font-size: 0.75rem;
     }
   }
@@ -457,7 +462,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 }
 
 .filter_input:focus {
-  box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+  box-shadow: 0 0 0 tokens.fixed(px-3) rgba($primary-color, 0.1);
 }
 
 .pagination_button:focus {

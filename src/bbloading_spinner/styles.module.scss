@@ -1,3 +1,5 @@
+@use '../styles/tokens' as tokens;
+
 // CSS Variables - declared once at the top
 $loader-thickness: var(--loading-thickness, 2px);
 
@@ -6,18 +8,18 @@ $loader-thickness: var(--loading-thickness, 2px);
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  margin: 8px;
+  margin: tokens.fixed(px-8);
 }
 
 // Prevents flash of default values during CSS variable loading
 .loaderHidden {
   opacity: 0;
-  transition: opacity 0.15s ease-in-out;
+  transition: opacity tokens.motion(fast) ease-in-out;
 }
 
 .loaderVisible {
   opacity: 1;
-  transition: opacity 0.15s ease-in-out;
+  transition: opacity tokens.motion(fast) ease-in-out;
 }
 
 /**

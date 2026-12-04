@@ -1,4 +1,4 @@
-@use '../styles/colors' as colors;
+@use '../styles/tokens' as tokens;
 
 // color redefinitions to standardize across this file/component
 //
@@ -9,20 +9,20 @@ $grey-light: var(--grey-light, #8199c2);
 $grey-dark: var(--grey-dark, #58647a);
 $grey-darkest: var(--grey-darkest, #2f3542);
 
-$info-color: var(--info-color, #{colors.$info});
-$info-light-color: var(--info-light-color, #{colors.$info-light});
-$info-dark-color: var(--info-dark-color, #{colors.$info-dark});
+$info-color: var(--info-color, #{tokens.$info});
+$info-light-color: var(--info-light-color, #{tokens.$info-light});
+$info-dark-color: var(--info-dark-color, #{tokens.$info-dark});
 
-$primary-color: var(--primary-color, #{colors.$primary});
-$primary-light-color: var(--primary-light-color, #{colors.$primary-light});
-$primary-dark-color: var(--primary-dark-color, #{colors.$primary-dark});
+$primary-color: var(--primary-color, #{tokens.$primary});
+$primary-light-color: var(--primary-light-color, #{tokens.$primary-light});
+$primary-dark-color: var(--primary-dark-color, #{tokens.$primary-dark});
 // Text on the filled primary button. Defaults to white (back-compat); set
 // --button-primary-text-color to a dark value for light/warm primary colors.
 $primary-text-color: var(--button-primary-text-color, #{$white});
 
-$secondary-color: var(--secondary-color, #{colors.$secondary});
-$secondary-light-color: var(--secondary-light-color, #{colors.$secondary-light});
-$secondary-dark-color: var(--secondary-dark-color, #{colors.$secondary-dark});
+$secondary-color: var(--secondary-color, #{tokens.$secondary});
+$secondary-light-color: var(--secondary-light-color, #{tokens.$secondary-light});
+$secondary-dark-color: var(--secondary-dark-color, #{tokens.$secondary-dark});
 
 // Text on the filled secondary and accent buttons. Unset, white (as on 2.9.0).
 $secondary-text-color: var(--button-secondary-text-color, #{$white});
@@ -40,39 +40,41 @@ $warning-hover-text-color: var(--button-warning-hover-text-color, #{$warning-tex
 $info-text-color: var(--button-info-text-color, #{$white});
 $info-hover-text-color: var(--button-info-hover-text-color, #{$info-text-color});
 
-$accent-color: var(--accent-color, #{colors.$accent});
-$accent-light-color: var(--accent-light-color, #{colors.$accent-light});
-$accent-dark-color: var(--accent-dark-color, #{colors.$accent-dark});
+$accent-color: var(--accent-color, #{tokens.$accent});
+$accent-light-color: var(--accent-light-color, #{tokens.$accent-light});
+$accent-dark-color: var(--accent-dark-color, #{tokens.$accent-dark});
 
-$danger-color: var(--danger-color, #{colors.$danger});
-$danger-light-color: var(--danger-light-color, #{colors.$danger-light});
-$danger-dark-color: var(--danger-dark-color, #{colors.$danger-dark});
+$danger-color: var(--danger-color, #{tokens.$danger});
+$danger-light-color: var(--danger-light-color, #{tokens.$danger-light});
+$danger-dark-color: var(--danger-dark-color, #{tokens.$danger-dark});
 
-$success-color: var(--success-color, #{colors.$success});
-$success-light-color: var(--success-light-color, #{colors.$success-light});
-$success-dark-color: var(--success-dark-color, #{colors.$success-dark});
+$success-color: var(--success-color, #{tokens.$success});
+$success-light-color: var(--success-light-color, #{tokens.$success-light});
+$success-dark-color: var(--success-dark-color, #{tokens.$success-dark});
 
-$warning-color: var(--warning-color, #{colors.$warning});
-$warning-light-color: var(--warning-light-color, #{colors.$warning-light});
-$warning-dark-color: var(--warning-dark-color, #{colors.$warning-dark});
+$warning-color: var(--warning-color, #{tokens.$warning});
+$warning-light-color: var(--warning-light-color, #{tokens.$warning-light});
+$warning-dark-color: var(--warning-dark-color, #{tokens.$warning-dark});
 
 // Fill of the inverse-* buttons. Unset, white (as on 2.9.0); set it so they sit on a dark card.
 $inverse-background-color: var(--button-inverse-background-color, #{$white});
 
-$button-base-padding: var(--button-base-padding, 0.6rem);
+$button-base-padding: var(--button-base-padding, #{tokens.fixed(rem-0p6)});
 // the hover lift and shadow; `none` turns either off, and the shadow replaces an elevated button's own while hovered
 $button-hover-transform: var(--button-hover-transform, translateY(-1px));
-$button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
+$button-hover-shadow: var(--button-hover-shadow, #{tokens.fixed(button-hover-shadow)});
 
 // base
 .base {
   padding: $button-base-padding;
-  border-radius: var(--button-border-radius, 4px);
+  border-radius: var(--button-border-radius, #{tokens.fixed(px-4)});
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+    background-color tokens.motion(base) ease,
+    border-color tokens.motion(base) ease,
+    box-shadow tokens.motion(base) ease,
+    transform tokens.motion(base) ease;
+  @include tokens.reduce-motion;
+  @include tokens.focus-ring;
 
   &:hover {
     cursor: pointer;
@@ -100,7 +102,7 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.5rem;
+  gap: tokens.space(xs);
 
   // Show helper text on hover or focus
   &:hover .helper_text,
@@ -176,7 +178,7 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 // Adjusts for when icon and text should be vertically aligned
 .content_vertical .container_icon {
   margin-right: 0;
-  margin-bottom: 0.4rem; // Adjust for vertical spacing between icon and text
+  margin-bottom: tokens.fixed(rem-0p4); // Adjust for vertical spacing between icon and text
 }
 
 // helper text
@@ -193,8 +195,8 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
   transform: translateX(-50%);
   background-color: $white;
   border: 1px solid $grey-light;
-  border-radius: 1rem;
-  padding: 0.1rem;
+  border-radius: tokens.radius(l);
+  padding: tokens.fixed(rem-0p1);
   display: none; // Initially hide the helper text
 
   * {
@@ -211,8 +213,8 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 
 .helper_text_question_mark {
   background-color: $grey-light;
-  border-radius: 1rem;
-  padding: 0.2rem 0.4rem;
+  border-radius: tokens.radius(l);
+  padding: tokens.fixed(rem-0p2) tokens.fixed(rem-0p4);
   color: $white !important;
 }
 
@@ -229,15 +231,15 @@ $button-hover-shadow: var(--button-hover-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
 }
 
 .elevation_low {
-  box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
+  box-shadow: tokens.fixed(elevation-low);
 }
 
 .elevation_medium {
-  box-shadow: rgba(0, 0, 0, 0.19) 0px 10px 20px, rgba(0, 0, 0, 0.23) 0px 6px 6px;
+  box-shadow: tokens.fixed(elevation-medium);
 }
 
 .elevation_high {
-  box-shadow: rgba(0, 0, 0, 0.3) 0px 15px 30px, rgba(0, 0, 0, 0.22) 0px 12px 10px;
+  box-shadow: tokens.fixed(button-shadow-high);
 }
 
 /**

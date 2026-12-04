@@ -1,8 +1,8 @@
-@use '../styles/colors' as colors;
+@use '../styles/tokens' as tokens;
 
-$border-radius: var(--navbar-item-border-radius, 8px);
+$border-radius: var(--navbar-item-border-radius, #{tokens.fixed(px-8)});
 $navbar-item-color: var(--navbar-item-background-color, #303030);
-$navbar-item-padding: var(--navbar-item-padding, 0.5rem);
+$navbar-item-padding: var(--navbar-item-padding, #{tokens.space(xs)});
 $bg-dark-color: var(--bg-dark-color, #1c1c1c);
 $bg-color: var(--bg-color, #303030);
 $bg-light-color: var(--bg-light-color, #303030);
@@ -26,7 +26,7 @@ $primary-color: var(--primary-color, #78cdd7);
 $navbar-item-text-color: var(--navbar-item-text-color, $primary-color);
 
 // same with --navbar-item-text-color-hover and --primary-dark-color
-$primary-dark-color: var(--primary-dark-color, #{colors.$primary-dark});
+$primary-dark-color: var(--primary-dark-color, #{tokens.$primary-dark});
 $navbar-item-text-color-hover: var(--navbar-item-text-color-hover, $primary-dark-color);
 
 // same with --navbar-item-bg-color-active and --bg-dark-color
@@ -57,7 +57,7 @@ $navbar-item-text-underline-offset-active: var(--navbar-item-text-underline-offs
 
 .navbarItemBase {
   list-style-type: none;
-  margin: 0 0.15rem;
+  margin: 0 tokens.fixed(rem-0p15);
   border-radius: $border-radius;
   background-color: $navbar-item-color;
   // this is to prevent the text from wrapping to the next line
@@ -69,7 +69,7 @@ $navbar-item-text-underline-offset-active: var(--navbar-item-text-underline-offs
   .vertical & {
     width: 100% !important;
     min-width: unset !important;
-    margin: 0 0 0.25rem 0;
+    margin: 0 0 tokens.space(xxs) 0;
   }
 
   a {
@@ -205,7 +205,7 @@ $navbar-item-text-underline-offset-active: var(--navbar-item-text-underline-offs
 
 .iconDropdown {
   color: $navbar-item-text-color;
-  margin-right: 0.2rem;
+  margin-right: tokens.fixed(rem-0p2);
 }
 
 /**
@@ -219,10 +219,10 @@ $navbar-item-text-underline-offset-active: var(--navbar-item-text-underline-offs
   min-width: 100%;
   z-index: 11;
 
-  box-shadow: 0 2px 2px 2px rgba(9, 9, 9, 0.23);
+  box-shadow: tokens.fixed(navbar-item-shadow);
 
   li {
-    margin: 0px;
+    margin: tokens.fixed(px-0);
   }
 
   .navbarItemBase {

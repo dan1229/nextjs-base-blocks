@@ -1,4 +1,5 @@
 @use 'sass:math';
+@use '../styles/tokens' as tokens;
 
 /**
 * FORM CONTROLS
@@ -19,10 +20,10 @@ $grey-dark: var(--grey-dark, #979797) !default;
 $font-size-base: 1.5rem !default;
 $font-size-sm: 0.875rem !default;
 $font-size-lg: 2rem !default;
-$input-padding-x: 0.25rem !default;
-$input-padding-y: 0.5rem !default;
+$input-padding-x: tokens.space-raw(xxs) !default;
+$input-padding-y: tokens.space-raw(xs) !default;
 $input-border-width: 0.2rem !default;
-$input-border-radius: 0.25rem !default;
+$input-border-radius: tokens.radius-raw(s) !default;
 $input-font-family: var(--form-input-font-family, var(--font-family-main, inherit)) !default;
 $input-font-weight: 400 !default;
 $input-line-height: 1.5 !default;
@@ -62,7 +63,7 @@ $form-error-color: var(--form-error-color, var(--danger-color, #da2f2f)) !defaul
 
 .form_group {
   width: 100%;
-  margin-bottom: 1em;
+  margin-bottom: tokens.fixed(em-1);
 
   label {
     display: flex;
@@ -72,7 +73,7 @@ $form-error-color: var(--form-error-color, var(--danger-color, #da2f2f)) !defaul
 }
 
 .error_message {
-  margin: 0 0 0.5em;
+  margin: 0 0 tokens.fixed(em-0p5);
   color: $form-error-color;
   font-family: $form-label-font-family;
   font-size: 0.875em;
@@ -80,14 +81,14 @@ $form-error-color: var(--form-error-color, var(--danger-color, #da2f2f)) !defaul
 
 .required_indicator {
   color: $form-required-indicator-color;
-  margin-left: 0.25rem;
+  margin-left: tokens.space(xxs);
   font-weight: bold;
 }
 
 .form_control {
   display: block;
   width: 100%;
-  margin: 8px 0px;
+  margin: tokens.fixed(px-8) tokens.fixed(px-0);
   padding: $input-padding-y $input-padding-x;
   font-family: $input-font-family;
   font-weight: $input-font-weight;
@@ -118,8 +119,8 @@ $form-error-color: var(--form-error-color, var(--danger-color, #da2f2f)) !defaul
     color: $input-focus-color;
     background-color: $input-focus-bg;
     border-color: $input-focus-border-color;
-    outline: 0;
   }
+  @include tokens.focus-ring;
 
   // Add some height to date inputs on iOS
   // https://github.com/twbs/bootstrap/issues/23307
@@ -209,7 +210,7 @@ $form-error-color: var(--form-error-color, var(--danger-color, #da2f2f)) !defaul
 
 // stylelint-disable-next-line selector-no-qualifying-type
 select.form_control {
-  padding-right: 2.5rem;
+  padding-right: tokens.fixed(rem-2p5);
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
@@ -234,9 +235,7 @@ select.form_control {
   border: solid transparent;
   border-width: $input-border-width 0;
 
-  &:focus {
-    outline: 0;
-  }
+  @include tokens.focus-ring;
 
   &.sm,
   &.md,
@@ -372,7 +371,7 @@ textarea {
   align-items: center;
 
   input {
-    padding-right: 3rem; // Make space for the toggle button
+    padding-right: tokens.space(xxl); // Make space for the toggle button
   }
 }
 
@@ -383,7 +382,7 @@ textarea {
   border: none;
   font-size: 1rem;
   cursor: pointer;
-  padding: 0.25rem;
+  padding: tokens.space(xxs);
   color: $grey-dark;
 
   &:hover {
@@ -393,6 +392,6 @@ textarea {
   &:focus {
     outline: 2px solid $input-focus-border-color;
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: tokens.fixed(px-2);
   }
 }

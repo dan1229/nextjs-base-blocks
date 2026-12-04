@@ -1,7 +1,9 @@
+@use '../styles/tokens' as tokens;
+
 .base {
-  padding: 12px;
-  margin: 12px 0px;
-  border-radius: var(--alert-border-radius, 4px);
+  padding: tokens.fixed(px-12);
+  margin: tokens.fixed(px-12) tokens.fixed(px-0);
+  border-radius: var(--alert-border-radius, #{tokens.fixed(px-4)});
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -28,7 +30,7 @@
 .dismissButton {
   cursor: pointer;
   color: var(--white, #ffffff);
-  margin-left: 8px;
+  margin-left: tokens.fixed(px-8);
   min-width: 20px;
   height: 20px;
 
@@ -67,15 +69,15 @@
 }
 
 .elevation_low {
-  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.2);
+  box-shadow: tokens.fixed(alert-shadow-low);
 }
 
 .elevation_medium {
-  box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.2);
+  box-shadow: tokens.fixed(alert-shadow-medium);
 }
 
 .elevation_high {
-  box-shadow: 0px 0px 16px 0px rgba(0, 0, 0, 0.2);
+  box-shadow: tokens.fixed(alert-shadow-high);
 }
 
 /**

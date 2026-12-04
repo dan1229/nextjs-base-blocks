@@ -1,3 +1,5 @@
+@use '../styles/tokens' as tokens;
+
 $font-family-header: var(--font-family-header, 'Helvetica'), Helvetica, Arial, Helvetica, sans-serif;
 $font-family-main: var(--font-family-main, 'Helvetica'), Helvetica, Arial, Helvetica, sans-serif;
 
@@ -256,40 +258,40 @@ $text-size-xxxl: var(--text-size-xxxl, 3.2rem);
 */
 .tiny {
   font-size: $text-size-xs;
-  margin: 0.1rem 0.2rem;
+  margin: tokens.fixed(rem-0p1) tokens.fixed(rem-0p2);
 }
 
 .small {
   font-size: $text-size-s;
-  margin: 0.2rem 0.2rem;
+  margin: tokens.fixed(rem-0p2) tokens.fixed(rem-0p2);
 }
 
 .medium {
   font-size: $text-size-m;
-  margin: 0.3rem 0.2rem;
+  margin: tokens.fixed(rem-0p3) tokens.fixed(rem-0p2);
 }
 
 .large {
   font-size: $text-size-l;
-  margin: 0.5rem 0.2rem;
+  margin: tokens.space(xs) tokens.fixed(rem-0p2);
 }
 
 .xlarge {
   font-size: $text-size-xl;
   font-family: $font-family-header;
-  margin: 0.8rem 0.2rem;
+  margin: tokens.fixed(rem-0p8) tokens.fixed(rem-0p2);
 }
 
 .xxlarge {
   font-size: $text-size-xxl;
   font-family: $font-family-header;
-  margin: 1rem 0.2rem;
+  margin: tokens.space(m) tokens.fixed(rem-0p2);
 }
 
 .xxxlarge {
   font-size: $text-size-xxxl;
   font-family: $font-family-header;
-  margin: 1.2rem 0.2rem;
+  margin: tokens.fixed(rem-1p2) tokens.fixed(rem-0p2);
 }
 
 // MOBILE

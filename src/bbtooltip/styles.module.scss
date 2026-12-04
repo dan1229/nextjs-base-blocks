@@ -1,4 +1,4 @@
-@use '../styles/colors' as colors;
+@use '../styles/tokens' as tokens;
 
 // color redefinitions to standardize across this file/component
 //
@@ -9,41 +9,41 @@ $grey-light: var(--grey-light, #8199c2);
 $grey-dark: var(--grey-dark, #58647a);
 $grey-darkest: var(--grey-darkest, #2f3542);
 
-$info-color: var(--info-color, #{colors.$info});
-$info-light-color: var(--info-light-color, #{colors.$info-light});
-$info-dark-color: var(--info-dark-color, #{colors.$info-dark});
+$info-color: var(--info-color, #{tokens.$info});
+$info-light-color: var(--info-light-color, #{tokens.$info-light});
+$info-dark-color: var(--info-dark-color, #{tokens.$info-dark});
 
-$primary-color: var(--primary-color, #{colors.$primary});
-$primary-light-color: var(--primary-light-color, #{colors.$primary-light});
-$primary-dark-color: var(--primary-dark-color, #{colors.$primary-dark});
+$primary-color: var(--primary-color, #{tokens.$primary});
+$primary-light-color: var(--primary-light-color, #{tokens.$primary-light});
+$primary-dark-color: var(--primary-dark-color, #{tokens.$primary-dark});
 
-$secondary-color: var(--secondary-color, #{colors.$secondary});
-$secondary-light-color: var(--secondary-light-color, #{colors.$secondary-light});
-$secondary-dark-color: var(--secondary-dark-color, #{colors.$secondary-dark});
+$secondary-color: var(--secondary-color, #{tokens.$secondary});
+$secondary-light-color: var(--secondary-light-color, #{tokens.$secondary-light});
+$secondary-dark-color: var(--secondary-dark-color, #{tokens.$secondary-dark});
 
-$accent-color: var(--accent-color, #{colors.$accent});
-$accent-light-color: var(--accent-light-color, #{colors.$accent-light});
-$accent-dark-color: var(--accent-dark-color, #{colors.$accent-dark});
+$accent-color: var(--accent-color, #{tokens.$accent});
+$accent-light-color: var(--accent-light-color, #{tokens.$accent-light});
+$accent-dark-color: var(--accent-dark-color, #{tokens.$accent-dark});
 
-$danger-color: var(--danger-color, #{colors.$danger});
-$danger-light-color: var(--danger-light-color, #{colors.$danger-light});
-$danger-dark-color: var(--danger-dark-color, #{colors.$danger-dark});
+$danger-color: var(--danger-color, #{tokens.$danger});
+$danger-light-color: var(--danger-light-color, #{tokens.$danger-light});
+$danger-dark-color: var(--danger-dark-color, #{tokens.$danger-dark});
 
-$success-color: var(--success-color, #{colors.$success});
-$success-light-color: var(--success-light-color, #{colors.$success-light});
-$success-dark-color: var(--success-dark-color, #{colors.$success-dark});
+$success-color: var(--success-color, #{tokens.$success});
+$success-light-color: var(--success-light-color, #{tokens.$success-light});
+$success-dark-color: var(--success-dark-color, #{tokens.$success-dark});
 
-$warning-color: var(--warning-color, #{colors.$warning});
-$warning-light-color: var(--warning-light-color, #{colors.$warning-light});
-$warning-dark-color: var(--warning-dark-color, #{colors.$warning-dark});
+$warning-color: var(--warning-color, #{tokens.$warning});
+$warning-light-color: var(--warning-light-color, #{tokens.$warning-light});
+$warning-dark-color: var(--warning-dark-color, #{tokens.$warning-dark});
 
 // tooltip variables
-$tooltip-padding: var(--tooltip-padding, 0.5rem 1rem);
-$tooltip-border-radius: var(--tooltip-border-radius, 8px);
+$tooltip-padding: var(--tooltip-padding, #{tokens.space(xs)} #{tokens.space(m)});
+$tooltip-border-radius: var(--tooltip-border-radius, #{tokens.fixed(px-8)});
 $tooltip-z-index: var(--tooltip-z-index, 9000);
-$tooltip-box-shadow: var(--tooltip-box-shadow, 0 4px 6px rgba(0, 0, 0, 0.1));
+$tooltip-box-shadow: var(--tooltip-box-shadow, #{tokens.fixed(tooltip-shadow)});
 $tooltip-arrow-size: var(--tooltip-arrow-size, 4px);
-$tooltip-transition-duration: 0.2s;
+$tooltip-transition-duration: tokens.motion(base);
 
 .tooltipContainer {
   position: relative;
@@ -63,6 +63,7 @@ $tooltip-transition-duration: 0.2s;
   opacity: 0;
   visibility: hidden;
   transition: opacity $tooltip-transition-duration ease-in-out, visibility $tooltip-transition-duration ease-in-out;
+  @include tokens.reduce-motion;
   max-width: 300px;
   text-align: center;
 

@@ -1,3 +1,5 @@
+@use '../styles/tokens' as tokens;
+
 /*
 * TEXT DECORATIONS
 */
@@ -7,4 +9,9 @@
 
 .underline {
   text-decoration: underline;
+}
+
+.no_underline,
+.underline {
+  @include tokens.focus-ring;
 }

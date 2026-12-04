@@ -1,3 +1,5 @@
+@use '../styles/tokens' as tokens;
+
 /*
  * BBQuote
  *
@@ -6,7 +8,7 @@
 
 .figure {
   margin: 0;
-  padding-left: 1rem;
+  padding-left: tokens.space(m);
 }
 
 .blockquote {
@@ -14,7 +16,7 @@
 }
 
 .figcaption {
-  margin-top: 0.5rem;
+  margin-top: tokens.space(xs);
 }
 
 /* <cite> is italic by default in browsers; keep the attribution upright */

@@ -1,3 +1,5 @@
+@use '../../styles/tokens' as tokens;
+
 .containerSelectMultiple {
   display: flex;
   flex-direction: row;
@@ -6,7 +8,7 @@
 
 .containerSelectWindow {
   width: 40%;
-  margin: 1rem;
+  margin: tokens.space(m);
 }
 
 .cardOption {

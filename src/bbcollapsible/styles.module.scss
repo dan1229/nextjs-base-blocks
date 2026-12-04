@@ -1,3 +1,5 @@
+@use '../styles/tokens' as tokens;
+
 $primary-color: var(--primary-color, #78cdd7);
 $secondary-color: var(--secondary-color, #ffc800);
 $accent-color: var(--accent-color, #ff6b6c);
@@ -29,5 +31,5 @@ $grey-lightest: var(--grey-lightest, #f5f5f5);
   align-items: center;
 
   // override button padding
-  padding: 0.25rem !important;
+  padding: tokens.space(xxs) !important;
 }

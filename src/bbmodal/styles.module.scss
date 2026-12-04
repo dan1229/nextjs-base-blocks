@@ -1,3 +1,5 @@
+@use '../styles/tokens' as tokens;
+
 $grey-light: var(--grey-light, #8199c2);
 $modal-z-index: var(--modal-z-index, 9999);
 
@@ -8,7 +10,7 @@ $modal-z-index: var(--modal-z-index, 9999);
   top: 0;
   left: 0;
   z-index: $modal-z-index;
-  padding: 2rem;
+  padding: tokens.space(xl);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -28,19 +30,21 @@ $modal-z-index: var(--modal-z-index, 9999);
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.5rem;
+  padding: tokens.space(m) tokens.space(l);
 }
 
 .closeButton {
   background-color: transparent;
   border: none;
   cursor: pointer;
-  padding: 0.5rem;
+  padding: tokens.space(xs);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.2s;
+  transition: background-color tokens.motion(base);
+  @include tokens.reduce-motion;
+  @include tokens.focus-ring;
 
   &:hover {
     background-color: rgba(0, 0, 0, 0.1);
@@ -62,8 +66,8 @@ $modal-z-index: var(--modal-z-index, 9999);
   display: flex;
   flex-direction: row;
   justify-content: flex-end;
-  gap: 0.5rem;
-  padding: 0.5rem;
+  gap: tokens.space(xs);
+  padding: tokens.space(xs);
 }
 
 /**

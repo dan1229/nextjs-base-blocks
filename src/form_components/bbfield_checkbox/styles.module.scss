@@ -1,11 +1,11 @@
-@use '../../styles/colors' as colors;
+@use '../../styles/tokens' as tokens;
 
-$primary-color: var(--primary-color, #{colors.$primary});
-$primary-dark-color: var(--primary-dark-color, #{colors.$primary-dark});
-$secondary-color: var(--secondary-color, #{colors.$secondary});
-$secondary-dark-color: var(--secondary-dark-color, #{colors.$secondary-dark});
-$accent-color: var(--accent-color, #{colors.$accent});
-$accent-dark-color: var(--accent-dark-color, #{colors.$accent-dark});
+$primary-color: var(--primary-color, #{tokens.$primary});
+$primary-dark-color: var(--primary-dark-color, #{tokens.$primary-dark});
+$secondary-color: var(--secondary-color, #{tokens.$secondary});
+$secondary-dark-color: var(--secondary-dark-color, #{tokens.$secondary-dark});
+$accent-color: var(--accent-color, #{tokens.$accent});
+$accent-dark-color: var(--accent-dark-color, #{tokens.$accent-dark});
 
 /**
 * COLORS

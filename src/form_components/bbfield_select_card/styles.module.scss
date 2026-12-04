@@ -1,5 +1,7 @@
+@use '../../styles/tokens' as tokens;
+
 .containerSelectWindow {
-  margin: 0.25rem 0;
+  margin: tokens.space(xxs) 0;
 }
 
 .containerOptions {
@@ -11,7 +13,7 @@
 }
 
 .cardOption {
-  margin: 0.25rem;
+  margin: tokens.space(xxs);
   &:hover {
     cursor: pointer;
     div {

@@ -1,4 +1,4 @@
-@use '../styles/colors' as colors;
+@use '../styles/tokens' as tokens;
 
 // styles.module.scss
 
@@ -10,17 +10,17 @@ $black: var(--black, #000000);
 $grey-light: var(--grey-light, #8199c2);
 $grey-dark: var(--grey-dark, #58647a);
 
-$primary-color: var(--primary-color, #{colors.$primary});
-$primary-light-color: var(--primary-light-color, #{colors.$primary-light});
-$primary-dark-color: var(--primary-dark-color, #{colors.$primary-dark});
+$primary-color: var(--primary-color, #{tokens.$primary});
+$primary-light-color: var(--primary-light-color, #{tokens.$primary-light});
+$primary-dark-color: var(--primary-dark-color, #{tokens.$primary-dark});
 
-$secondary-color: var(--secondary-color, #{colors.$secondary});
-$secondary-light-color: var(--secondary-light-color, #{colors.$secondary-light});
-$secondary-dark-color: var(--secondary-dark-color, #{colors.$secondary-dark});
+$secondary-color: var(--secondary-color, #{tokens.$secondary});
+$secondary-light-color: var(--secondary-light-color, #{tokens.$secondary-light});
+$secondary-dark-color: var(--secondary-dark-color, #{tokens.$secondary-dark});
 
-$accent-color: var(--accent-color, #{colors.$accent});
-$accent-light-color: var(--accent-light-color, #{colors.$accent-light});
-$accent-dark-color: var(--accent-dark-color, #{colors.$accent-dark});
+$accent-color: var(--accent-color, #{tokens.$accent});
+$accent-light-color: var(--accent-light-color, #{tokens.$accent-light});
+$accent-dark-color: var(--accent-dark-color, #{tokens.$accent-dark});
 
 // Base divider styles
 .divider {
