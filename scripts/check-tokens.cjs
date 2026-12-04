@@ -58,6 +58,11 @@ const ring = run('a { @include tokens.focus-ring; }');
 check('focus-ring draws on :focus-visible only', /a:focus-visible \{/.test(ring) && !/a:focus \{/.test(ring), ring);
 check('focus-ring reads width, colour and offset with their defaults',
   ring.includes('outline: var(--bb-focus-ring-width, 2px) solid var(--bb-focus-ring-color, #3b82f6);') && ring.includes('outline-offset: var(--bb-focus-ring-offset, 2px);'), ring);
+const halo = run('a { @include tokens.focus-ring-halo(#fff); }');
+check('focus-ring-halo draws a box-shadow on :focus-visible, offset plus two ring widths wide, in the halo colour',
+  /a:focus-visible \{\s*box-shadow: 0 0 0 calc\(var\(--bb-focus-ring-offset, 2px\) \+ var\(--bb-focus-ring-width, 2px\) \* 2\) var\(--bb-focus-ring-halo-color, #fff\);/.test(halo) && !/a:focus \{/.test(halo), halo);
+check('focus-ring-halo drops the halo and sets no outline under forced colours',
+  /@media \(forced-colors: active\) \{\s*a:focus-visible \{\s*box-shadow: none;/.test(halo) && !/outline/.test(halo), halo);
 const calm = run('a { @include tokens.reduce-motion; }');
 check('reduce-motion stops transitions and animations under the system setting',
   /@media \(prefers-reduced-motion: reduce\) \{\s*a \{\s*transition: none;\s*animation: none;/.test(calm), calm);
@@ -107,6 +112,14 @@ for (const [file, css] of Object.entries(compiled)) {
   check(`${file} holds ${row.rings || 0} focus ring rule(s)`, rings === (row.rings || 0), rings);
   check(`${file} holds ${row.motions || 0} reduced-motion rule(s)`, motions === (row.motions || 0), motions);
 }
+
+// A focused navbar link paints above the items after it. Each item is positioned (.dropdownContainer), so a later
+// one paints over the ring of the link above it and its border hides that ring's bottom edge in the small-screen
+// menu. The Cypress run stubs every stylesheet and the contrast script cannot see paint order, so the compiled rule is read here.
+const itemCss = compiled['src/bbnavbar_item/styles.module.scss'] || '';
+const focusRules = [...itemCss.matchAll(/\.navbarItemBase a:focus-visible \{([^{}]*)\}/g)].map((m) => m[1]).join('\n');
+check('a focused navbar link is positioned and raised above its neighbours (z-index at least 1)',
+  /position: relative;/.test(focusRules) && /z-index: [1-9]\d*;/.test(focusRules), focusRules);
 
 // BBSkeleton's shimmer is the one animation outside the spinner: a sweep at the fixed 1.2s pace
 // that stops under reduced motion (counted above). BBToast has none: it shows with no slide.
@@ -211,7 +224,7 @@ check('every fixed() value is used by a part', unused.length === 0, unused.join(
 
 // every custom property the scale reads is in the README's SCSS Variables list
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-const props = ['--border-width', '--bb-motion-easing', '--bb-focus-ring-color', '--bb-focus-ring-width', '--bb-focus-ring-offset'];
+const props = ['--border-width', '--bb-motion-easing', '--bb-focus-ring-color', '--bb-focus-ring-width', '--bb-focus-ring-offset', '--bb-focus-ring-halo-color'];
 for (const [fn, steps] of Object.entries(scales)) for (const s of Object.keys(steps)) props.push(`--bb-${fn}-${s}`);
 const missing = props.filter((p) => !readme.includes(`${p}:`));
 check('the README documents every scale custom property', missing.length === 0, missing.join(', '));
@@ -236,7 +249,7 @@ check('the README motion sentence names no part the table lacks', names(motionNa
 const unprefixed = (text) => [...text.matchAll(/(?<![\w-])(--(?:space|radius|shadow|motion|focus-ring)-[a-z-]+)/g)].map((m) => m[1]);
 const bare = new Set(unprefixed(fs.readFileSync(path.join(src, 'styles', '_tokens.scss'), 'utf8').replace(/\/\/[^\n]*/g, '')));
 for (const [file, css] of Object.entries(compiled)) for (const n of unprefixed(css)) bare.add(`${n} (${file})`);
-for (const n of unprefixed(run('a { x: tokens.space(m); y: tokens.radius(full); z: tokens.shadow(l); w: tokens.motion(slow); v: tokens.easing(); @include tokens.focus-ring; }'))) bare.add(n);
+for (const n of unprefixed(run('a { x: tokens.space(m); y: tokens.radius(full); z: tokens.shadow(l); w: tokens.motion(slow); v: tokens.easing(); @include tokens.focus-ring; @include tokens.focus-ring-halo(#fff); }'))) bare.add(n);
 check('every custom property the scale introduces starts with --bb-', bare.size === 0, [...bare].join(', '));
 check('the prefix check sees a bare name and passes a prefixed one', unprefixed('a { b: var(--space-xs); c: var(--bb-space-xs); d: var(--card-border-radius); }').join() === '--space-xs');
 

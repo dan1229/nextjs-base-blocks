@@ -357,6 +357,7 @@ html,
   --bb-focus-ring-color: #3b82f6; // keyboard-focus outline: BBLink, BBButton, BBModal's close button, the form fields' text inputs and password toggle, and BBTable's filter box, row checkboxes and page buttons. It reaches 3:1 on white and on near-black pages but not on coloured surfaces (see "One scale"); set it to a colour that does where yours differ
   --bb-focus-ring-width: 2px; // as --bb-focus-ring-color
   --bb-focus-ring-offset: 2px; // as --bb-focus-ring-color
+  --bb-focus-ring-halo-color: var(--bg-color, #ffffff); // BBNavbarItem links only: a band of this colour fills the gap inside the keyboard-focus outline and runs one ring-width outside it, so the outline stays visible over a light active pill, and the focused link is drawn above its neighbours. Set it to your page colour; it is hidden in forced-colors mode
   // font family
   // Page router: set these to literal font names, e.g. 'Josefin Sans', 'Montserrat'.
   // App router: point them at a CSS variable naming the font, e.g. var(--font-inter) for @fontsource-variable/inter.

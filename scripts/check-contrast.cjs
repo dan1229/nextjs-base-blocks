@@ -280,14 +280,81 @@ for (const [name, text, surface] of [
   check(`the skeleton shape differs from the surface by at least ${SKELETON_MIN}, ${name}`, r >= SKELETON_MIN, r.toFixed(2));
 }
 
+// The keyboard focus ring against what it is drawn next to. WCAG 2.2 (1.4.11) wants the indicator at 3:1
+// against the colours beside it. The ring is two colours: the outline (--bb-focus-ring-color, the text colour)
+// and, on a BBNavbarItem link, a halo band (--bb-focus-ring-halo-color, the page colour; a box-shadow) that
+// fills the gap inside the outline and runs one ring-width outside it. The outline then always sits beside a
+// colour it contrasts with, and the halo reads where the outline cannot (the light active pill). The Cypress
+// component run stubs every stylesheet, so the ring is read here from the compiled CSS, with each var()
+// resolved against the colours a theme sets. Themes: the template's (client/styles/globals.scss: the ring
+// takes the text colour; --bg-color is the page; the navbar bar is rgb(54, 54, 54) in dark and the primary
+// #3a71a8 in light; the active pill is the primary lightened 45% = rgb(214, 228, 241) in both) and the
+// library's own defaults.
+const resolveVars = (value, vars) => {
+  const m = /var\((--[\w-]+)\s*(?:,\s*([\s\S]*))?\)\s*$/.exec(value.trim());
+  if (!m) return value.trim();
+  return resolveVars(vars[m[1]] !== undefined ? vars[m[1]] : (m[2] || ''), vars);
+};
+const colorValue = (s) => (s.startsWith('#') ? hex(s) : (/^rgb\((\d+), (\d+), (\d+)\)$/.exec(s.trim()) || []).slice(1).map(Number));
+const splitTop = (s) => { const out = []; let depth = 0; let cur = ''; for (const ch of s) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ' ' && depth === 0) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.filter(Boolean); };
+const ringOutline = (list, selector) => { // the outline's colour expression and the ring's inner band, if any
+  const rs = list.filter((x) => x.selectors.includes(selector));
+  const outline = rs.map((x) => declared(x.body, 'outline')).filter(Boolean).pop();
+  const shadow = rs.map((x) => declared(x.body, 'box-shadow')).filter((v) => v && v !== 'none').pop();
+  return { outer: outline ? outline.replace(/^var\([^)]*\) solid /, '') : null, inner: shadow ? splitTop(shadow).slice(4).join(' ') : null };
+};
+const RING_THEMES = {
+  'template, light': { '--bb-focus-ring-color': 'var(--text-color-default)', '--text-color-default': 'rgb(24, 24, 24)', '--bg-color': 'rgb(245, 246, 248)' },
+  'template, dark': { '--bb-focus-ring-color': 'var(--text-color-default)', '--text-color-default': 'rgb(255, 255, 255)', '--bg-color': 'rgb(25, 25, 25)' }
+};
+const SURFACES = {
+  'template, light': { page: 'rgb(245, 246, 248)', card: 'rgb(250, 250, 250)', bar: '#3a71a8', pill: 'rgb(214, 228, 241)' },
+  'template, dark': { page: 'rgb(25, 25, 25)', card: 'rgb(50, 50, 50)', bar: 'rgb(54, 54, 54)', pill: 'rgb(214, 228, 241)' },
+  'library defaults': { page: '#ffffff', card: '#ffffff', bar: '#dddddd', pill: '#1c1c1c' }
+};
+const ringLink = rules(compileModule('src/bblink/styles.module.scss'));
+const ringItem = rules(compileModule('src/bbnavbar_item/styles.module.scss'));
+const ringButton = rules(compileModule('src/bbbutton/styles.module.scss'));
+const ringFields = rules(compileModule('src/form_components/styles.module.scss'));
+const FLOOR = 3; // WCAG 2.2 non-text contrast
+for (const theme of ['template, light', 'template, dark']) {
+  const vars = RING_THEMES[theme]; const s = SURFACES[theme];
+  const link = ringOutline(ringLink, '.no_underline:focus-visible');
+  const item = ringOutline(ringItem, '.navbarItemBase a:focus-visible');
+  const ring = colorValue(resolveVars(link.outer, vars));
+  // with no halo, the outline is the only colour beside whatever lies under it
+  const halo = item.inner ? colorValue(resolveVars(item.inner, vars)) : ring;
+  check(`navbar link ring, ${theme}: has a halo band as well as the outline`, item.inner !== null, item.inner);
+  check(`navbar link ring, ${theme}: the outline contrasts with its halo by ${FLOOR}:1`, ratio(ring, halo) >= FLOOR, ratio(ring, halo).toFixed(2));
+  // one band always reads against each colour the ring can lie across: the bar, the active pill, the page
+  for (const surface of ['bar', 'pill', 'page']) {
+    const best = Math.max(ratio(ring, colorValue(s[surface])), ratio(halo, colorValue(s[surface])));
+    check(`navbar link ring, ${theme}: a band reaches ${FLOOR}:1 against the ${surface}`, best >= FLOOR, best.toFixed(2));
+  }
+}
+// the shared ring is unchanged where it already passed: a default button and a form field on the page and on a card
+for (const theme of Object.keys(SURFACES)) {
+  const vars = theme === 'library defaults' ? {} : RING_THEMES[theme]; const s = SURFACES[theme];
+  for (const [name, list, sel] of [['BBLink', ringLink, '.no_underline:focus-visible'], ['BBButton', ringButton, '.base:focus-visible'], ['form field', ringFields, '.form_control:focus-visible']]) {
+    const r = ringOutline(list, sel);
+    check(`${name} ring has one outline and no second band (unchanged), ${theme}`, r.outer !== null && r.inner === null, `${r.outer} / ${r.inner}`);
+    if (r.outer === null) continue;
+    const c = colorValue(resolveVars(r.outer, vars));
+    for (const surface of ['page', 'card']) {
+      const v = ratio(c, colorValue(s[surface]));
+      check(`${name} ring against the ${surface}, ${theme}, reaches ${FLOOR}:1`, v >= FLOOR, v.toFixed(2));
+    }
+  }
+}
+
 // the README lists every one of these tokens
 const readmeText = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-const documented = ['--toast-background-color', '--toast-text-color', '--skeleton-color', '--skeleton-highlight-color', '--navbar-title-color', '--button-inverse-primary-text-color', '--button-inverse-secondary-text-color',
+const documented = ['--bb-focus-ring-halo-color', '--toast-background-color', '--toast-text-color', '--skeleton-color', '--skeleton-highlight-color', '--navbar-title-color', '--button-inverse-primary-text-color', '--button-inverse-secondary-text-color',
   '--button-inverse-accent-text-color', '--text-color-primary-hover', '--text-color-secondary-hover', '--text-color-accent-hover',
   ...['primary', 'secondary', 'accent'].flatMap((v) => [`--button-inverse-${v}-hover-text-color`, `--button-inverse-${v}-focus-text-color`,
     `--button-${v}-hover-text-color`, `--button-${v}-focus-text-color`])];
 const undocumented = documented.filter((t) => !readmeText.includes(`${t}:`));
-check('the README documents the title, button state, hover text, toast and skeleton tokens', undocumented.length === 0, undocumented.join(', '));
+check('the README documents the title, button state, hover text, toast, skeleton and ring tokens', undocumented.length === 0, undocumented.join(', '));
 
 if (failures > 0) {
   console.error(`${failures} contrast check(s) failed (sass ${sass.info.split('\t')[1]})`);

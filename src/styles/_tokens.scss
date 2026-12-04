@@ -100,6 +100,22 @@ $fixed: (
   }
 }
 
+// A second colour for the ring, for a part that sits next to colours the outline cannot beat on its
+// own (a light ring over a light pill). A band of --bb-focus-ring-halo-color fills the gap inside
+// the outline and runs one ring-width outside it, so the outline is edged on both sides by a colour
+// that contrasts with it, whatever lies under the ring. Include it beside focus-ring, on an element
+// with no box-shadow of its own: it replaces one while focused. $fallback is the colour when the
+// property is unset. Forced colours draw the outline in a system colour and drop the halo.
+@mixin focus-ring-halo($fallback) {
+  &:focus-visible {
+    box-shadow: 0 0 0 calc(var(#{_prop('focus-ring-offset')}, #{$focus-ring-offset}) + var(#{_prop('focus-ring-width')}, #{$focus-ring-width}) * 2) var(#{_prop('focus-ring-halo-color')}, #{$fallback});
+
+    @media (forced-colors: active) {
+      box-shadow: none;
+    }
+  }
+}
+
 // Turns off this element's transitions and animations when the visitor has
 // asked their system for less motion.
 @mixin reduce-motion {
