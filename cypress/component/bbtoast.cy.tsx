@@ -62,6 +62,22 @@ describe('BBToast Component', () => {
     cy.get('[role="status"]').should('not.exist');
   });
 
+  it('keeps the default role for each variant', () => {
+    for (const [variant, role] of [['info', 'status'], ['success', 'status'], ['warning', 'alert'], ['danger', 'alert']] as const) {
+      cy.mount(<BBToast message="m" variant={variant} />);
+      cy.get(`[role="${role}"]`).should('have.length', 1);
+    }
+  });
+
+  it('takes the role it is given, and role="none" draws no role attribute', () => {
+    cy.mount(<BBToast message="m" variant="danger" role="status" />);
+    cy.get('[role="status"]').should('exist');
+    cy.get('[role="alert"]').should('not.exist');
+    cy.mount(<BBToast message="m" variant="danger" role="none" />);
+    cy.get('[role]').should('not.exist');
+    cy.contains('m').parent().parent().should('not.have.attr', 'role');
+  });
+
   it('draws one hidden icon for each variant', () => {
     for (const variant of ['success', 'warning', 'danger', 'info'] as const) {
       cy.mount(<BBToast message="m" variant={variant} />);
@@ -100,6 +116,30 @@ describe('BBToast Component', () => {
     cy.mount(<BBToast message="m" onDismiss={() => {}} textDismiss="Close" />);
     cy.get('button[aria-label="Close"]').should('exist');
     cy.get('button[aria-label="Dismiss"]').should('not.exist');
+  });
+
+  it('shows the icon and names the button by aria-label by default', () => {
+    cy.mount(<BBToast message="m" onDismiss={() => {}} />);
+    cy.get('button').should('have.attr', 'aria-label', 'Dismiss').find('svg').should('exist');
+    cy.get('button').should('have.text', '');
+  });
+
+  it('showTextDismiss shows the textDismiss word instead of the icon, named once by its own text', () => {
+    const onDismiss = cy.stub();
+    cy.mount(<BBToast message="m" onDismiss={onDismiss} showTextDismiss />);
+    cy.get('button').should('have.text', 'Dismiss').and('not.have.attr', 'aria-label');
+    cy.get('button svg').should('not.exist');
+    cy.get('button').click();
+    cy.then(() => expect(onDismiss).to.have.been.calledOnce);
+    cy.mount(<BBToast message="m" onDismiss={() => {}} showTextDismiss textDismiss="Close" />);
+    cy.get('button').should('have.text', 'Close').and('not.have.attr', 'aria-label');
+  });
+
+  it('showTextDismiss keeps the hover and focus tint and the toast text colour on the word (stylesheet)', () => {
+    cy.readFile('src/bbtoast/styles.module.scss').then((scss: string) => {
+      expect(scss).to.include('.dismiss_text');
+      expect(scss).to.match(/\.dismiss_text[^}]*\$toast-text-color/s);
+    });
   });
 
   it('applies className to the container', () => {

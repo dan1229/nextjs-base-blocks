@@ -26,6 +26,8 @@ const classHelper = createClassHelper(styles, {
  * @param {string=} title - A bold line above the message
  * @param {() => void=} onDismiss - Shows a close button that calls this
  * @param {string=} textDismiss - Accessible name for the close button (default "Dismiss")
+ * @param {boolean=} showTextDismiss - Shows textDismiss as the close button's visible text instead of the X icon (default false)
+ * @param {'alert' | 'status' | 'none'=} role - The container's role attribute; "none" draws no role attribute (default: alert for danger and warning, status otherwise)
  * @param {string=} className - Extra class for the container
  */
 export interface IPropsBBToast {
@@ -34,6 +36,8 @@ export interface IPropsBBToast {
   title?: string;
   onDismiss?: () => void;
   textDismiss?: string;
+  showTextDismiss?: boolean;
+  role?: 'alert' | 'status' | 'none';
   className?: string;
 }
 
@@ -48,7 +52,7 @@ const ICONS: Record<TBBAlertVariant, React.ReactElement> = {
  * BBToast
  */
 export default function BBToast(Props: IPropsBBToast): React.ReactElement {
-  const { message, variant = 'info', title, onDismiss, textDismiss = 'Dismiss', className } = Props;
+  const { message, variant = 'info', title, onDismiss, textDismiss = 'Dismiss', showTextDismiss = false, role, className } = Props;
 
   /**
    * RENDER
@@ -56,7 +60,7 @@ export default function BBToast(Props: IPropsBBToast): React.ReactElement {
   return (
     <div
       className={classNames(styles.container, classHelper.variant(variant), className)}
-      role={variant === 'danger' || variant === 'warning' ? 'alert' : 'status'}
+      role={role === 'none' ? undefined : (role ?? (variant === 'danger' || variant === 'warning' ? 'alert' : 'status'))}
     >
       <span className={styles.icon} aria-hidden="true">
         {ICONS[variant]}
@@ -69,11 +73,12 @@ export default function BBToast(Props: IPropsBBToast): React.ReactElement {
       </div>
       {onDismiss && (
         <BBButton
-          className={styles.dismiss}
+          className={classNames(styles.dismiss, showTextDismiss && styles.dismiss_text)}
           transparent
           noBorder
-          icon={{ icon: <AiOutlineClose />, color: 'black' }}
-          ariaLabel={textDismiss}
+          {...(showTextDismiss
+            ? { text: textDismiss, size: 'sm' as const }
+            : { icon: { icon: <AiOutlineClose />, color: 'black' as const }, ariaLabel: textDismiss })}
           onClick={onDismiss}
         />
       )}

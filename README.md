@@ -109,6 +109,8 @@ At the moment, the following components are available:
 - `BBTable`
 - `BBText`
 - `BBToast`
+  - `showTextDismiss` (default `false`): shows `textDismiss` as the close button's visible text instead of the X icon
+  - `role` (`'alert'`, `'status'` or `'none'`): the container's role attribute; `'none'` draws none, for a toast placed inside your own live region (default: `alert` for danger and warning, `status` otherwise)
 - `BBTooltip`
 
 As well as the following 'Form Components':

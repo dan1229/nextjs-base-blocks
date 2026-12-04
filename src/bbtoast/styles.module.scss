@@ -70,6 +70,16 @@ $toast-text-color: var(--toast-text-color, var(--text-color-default, #000000));
   }
 }
 
+// the close button as a word: it keeps its place on the right and its text stays on one line
+.container .dismiss_text {
+  align-self: center;
+  white-space: nowrap;
+
+  span {
+    color: $toast-text-color;
+  }
+}
+
 /*
   * COLOR
   * the left edge carries the variant; only the edge is coloured; the icon shape and the role differ per variant too
