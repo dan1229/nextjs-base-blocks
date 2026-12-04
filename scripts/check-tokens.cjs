@@ -36,13 +36,13 @@ const scales = {
 for (const [fn, steps] of Object.entries(scales)) {
   for (const [step, def] of Object.entries(steps)) {
     const got = value(`tokens.${fn}(${step})`);
-    check(`${fn}(${step}) is var(--${fn}-${step}, ${def})`, got === `var(--${fn}-${step}, ${def})`, got);
+    check(`${fn}(${step}) is var(--bb-${fn}-${step}, ${def})`, got === `var(--bb-${fn}-${step}, ${def})`, got);
   }
   const keys = Object.keys(steps).join(', ');
   const m = fails(`tokens.${fn}(huge)`);
   check(`${fn}(huge) stops the build with the list of steps`, m !== null && m.includes(`Unknown ${fn} step "huge". Use one of: ${keys}.`), m);
 }
-check('easing() is var(--motion-easing, cubic-bezier(0.2, 0, 0, 1))', value('tokens.easing()') === 'var(--motion-easing, cubic-bezier(0.2, 0, 0, 1))', value('tokens.easing()'));
+check('easing() is var(--bb-motion-easing, cubic-bezier(0.2, 0, 0, 1))', value('tokens.easing()') === 'var(--bb-motion-easing, cubic-bezier(0.2, 0, 0, 1))', value('tokens.easing()'));
 check('space-raw(xs) is the plain 0.5rem, no var()', value('tokens.space-raw(xs)') === '0.5rem');
 check('radius-raw(s) is the plain 0.25rem, no var()', value('tokens.radius-raw(s)') === '0.25rem');
 for (const fn of ['space', 'radius']) {
@@ -58,7 +58,7 @@ check('fixed(elevation-low) is the plain two-layer shadow', value('tokens.fixed(
 const ring = run('a { @include tokens.focus-ring; }');
 check('focus-ring draws on :focus-visible only', /a:focus-visible \{/.test(ring) && !/a:focus \{/.test(ring), ring);
 check('focus-ring reads width, colour and offset with their defaults',
-  ring.includes('outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3b82f6);') && ring.includes('outline-offset: var(--focus-ring-offset, 2px);'), ring);
+  ring.includes('outline: var(--bb-focus-ring-width, 2px) solid var(--bb-focus-ring-color, #3b82f6);') && ring.includes('outline-offset: var(--bb-focus-ring-offset, 2px);'), ring);
 const calm = run('a { @include tokens.reduce-motion; }');
 check('reduce-motion stops transitions and animations under the system setting',
   /@media \(prefers-reduced-motion: reduce\) \{\s*a \{\s*transition: none;\s*animation: none;/.test(calm), calm);
@@ -96,7 +96,7 @@ const behaviour = [
   { file: 'src/bbtooltip/styles.module.scss', motion: 'BBTooltip', motions: 1 }
 ];
 const countIn = (css, re) => (css.match(re) || []).length;
-const RING = /:focus-visible \{\s*outline: var\(--focus-ring-width, [^)]*\) solid var\(--focus-ring-color, [^)]*\);\s*outline-offset: var\(--focus-ring-offset, [^)]*\);/g;
+const RING = /:focus-visible \{\s*outline: var\(--bb-focus-ring-width, [^)]*\) solid var\(--bb-focus-ring-color, [^)]*\);\s*outline-offset: var\(--bb-focus-ring-offset, [^)]*\);/g;
 const CALM = /prefers-reduced-motion: reduce\) \{\s*[^{}]*\{\s*transition: none;\s*animation: none;|prefers-reduced-motion: reduce\) \{\s*transition: none;\s*animation: none;/g;
 for (const [file, css] of Object.entries(compiled)) {
   if (file.includes('demo_components')) continue;
@@ -139,14 +139,14 @@ check('every fixed() value is used by a part', unused.length === 0, unused.join(
 
 // every custom property the scale reads is in the README's SCSS Variables list
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-const props = ['--motion-easing', '--focus-ring-color', '--focus-ring-width', '--focus-ring-offset'];
-for (const [fn, steps] of Object.entries(scales)) for (const s of Object.keys(steps)) props.push(`--${fn}-${s}`);
+const props = ['--bb-motion-easing', '--bb-focus-ring-color', '--bb-focus-ring-width', '--bb-focus-ring-offset'];
+for (const [fn, steps] of Object.entries(scales)) for (const s of Object.keys(steps)) props.push(`--bb-${fn}-${s}`);
 const missing = props.filter((p) => !readme.includes(`${p}:`));
 check('the README documents every scale custom property', missing.length === 0, missing.join(', '));
 
 // the README's two sentences about the ring and about reduced motion name the same parts as the table above
 const readmeLine = (start) => (readme.split('\n').find((l) => l.trim().startsWith(start)) || '');
-const ringLine = readmeLine('--focus-ring-color:');
+const ringLine = readmeLine('--bb-focus-ring-color:');
 const motionLine = readmeLine('- The loading spinner');
 const motionNames = (/Transitions in (.*?) stop/.exec(motionLine) || [, ''])[1];
 const names = (text) => [...text.matchAll(/BB[A-Za-z]+|form fields/g)].map((m) => m[0]);
@@ -156,6 +156,17 @@ check('the README ring sentence names every part in the table', want('ring').eve
 check('the README ring sentence names no part the table lacks', names(ringNames).every((n) => want('ring').includes(n)), names(ringNames).filter((n) => !want('ring').includes(n)).join(', '));
 check('the README motion sentence names every part in the table', want('motion').every((n) => motionNames.includes(n)), want('motion').filter((n) => !motionNames.includes(n)).join(', '));
 check('the README motion sentence names no part the table lacks', names(motionNames).every((n) => want('motion').includes(n)), names(motionNames).filter((n) => !want('motion').includes(n)).join(', '));
+
+// every custom property the scale introduces carries the --bb- prefix, so it cannot collide with a
+// project's own --space-xs or --motion-fast. The scale's families are listed once, here; a property
+// the scale reads or sets with one of these names and no prefix fails, in the partial itself and in
+// every compiled stylesheet (a part that spelled a name by hand would show up there).
+const unprefixed = (text) => [...text.matchAll(/(?<![\w-])(--(?:space|radius|shadow|motion|focus-ring)-[a-z-]+)/g)].map((m) => m[1]);
+const bare = new Set(unprefixed(fs.readFileSync(path.join(src, 'styles', '_tokens.scss'), 'utf8').replace(/\/\/[^\n]*/g, '')));
+for (const [file, css] of Object.entries(compiled)) for (const n of unprefixed(css)) bare.add(`${n} (${file})`);
+for (const n of unprefixed(run('a { x: tokens.space(m); y: tokens.radius(full); z: tokens.shadow(l); w: tokens.motion(slow); v: tokens.easing(); @include tokens.focus-ring; }'))) bare.add(n);
+check('every custom property the scale introduces starts with --bb-', bare.size === 0, [...bare].join(', '));
+check('the prefix check sees a bare name and passes a prefixed one', unprefixed('a { b: var(--space-xs); c: var(--bb-space-xs); d: var(--card-border-radius); }').join() === '--space-xs');
 
 if (failures > 0) {
   console.error(`${failures} token check(s) failed (sass ${sass.info.split('\t')[1]})`);

@@ -33,9 +33,10 @@ $focus-ring-offset: 2px;
 $focus-ring-color: #3b82f6;
 
 // The one place a custom property's name is spelled: every var() below goes
-// through it, so renaming the properties (a prefix, say) is this function.
+// through it, and it adds the --bb- prefix that keeps the names clear of a
+// project's own space or motion properties.
 // The README and scripts/check-tokens.cjs also write the names out.
-@function _prop($name) { @return '--#{$name}'; }
+@function _prop($name) { @return '--bb-#{$name}'; }
 
 @function _known($scale, $map, $step) {
   @if not map.has-key($map, $step) {
@@ -114,7 +115,7 @@ $fixed: (
 // button or link shows none on a mouse click, but a text input does: browsers
 // treat a text field as focus-visible however it was focused.
 // The default colour reaches 3:1 on white and on near-black pages only; on a
-// brand-coloured surface set --focus-ring-color (see the README).
+// brand-coloured surface set --bb-focus-ring-color (see the README).
 @mixin focus-ring {
   &:focus-visible {
     outline: var(#{_prop('focus-ring-width')}, #{$focus-ring-width}) solid var(#{_prop('focus-ring-color')}, #{$focus-ring-color});

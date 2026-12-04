@@ -305,27 +305,27 @@ html,
   --mobile-text-size-xxl: 2rem;
   --mobile-text-size-xxxl: 2.5rem;
   // one scale (see "One scale" below for what reads each)
-  --space-xxs: 0.25rem; // spacing steps: BBNavbar, BBNavbarItem, BBCard, BBTable, BBCollapsible and the form fields
-  --space-xs: 0.5rem; // BBButton, BBNavbar, BBNavbarItem, BBCard, BBTable, BBModal, BBText, BBQuote, BBTooltip and the responsive mixins
-  --space-s: 0.75rem; // BBNavbar, BBCard, BBTable
-  --space-m: 1rem; // BBModal, BBNavbar, BBCard, BBTable, BBText, BBQuote, BBTooltip, BBCode, BBFieldSelectMultiple and the responsive mixins
-  --space-l: 1.5rem; // BBModal
-  --space-xl: 2rem; // BBModal and the responsive mixins
-  --space-xxl: 3rem; // BBTable and the form fields
-  --radius-s: 0.25rem; // corner steps: nothing reads it yet (the form fields' 0.25rem corner is a Sass variable, not this property)
-  --radius-m: 0.5rem; // BBNavbar's brand box
-  --radius-l: 1rem; // BBButton's helper bubble and question mark, BBNavbar's mobile menu button and (unless --navbar-item-border-radius is set) the corner of its mobile menu
-  --radius-full: 9999px; // nothing reads it yet; for your own pills and circles
-  --shadow-s: 0 1px 2px rgba(0, 0, 0, 0.08); // shadow steps: nothing reads them yet (every library shadow keeps its own value); for your own use and for setting a component's shadow variable, e.g. --card-elevation-low: var(--shadow-s)
-  --shadow-m: 0 4px 12px rgba(0, 0, 0, 0.12); // as --shadow-s
-  --shadow-l: 0 12px 32px rgba(0, 0, 0, 0.16); // as --shadow-s
-  --motion-fast: 0.15s; // BBTable and BBLoadingSpinner
-  --motion-base: 0.2s; // BBButton, BBModal, BBTable, BBNavbar (its menu and, unless --navbar-transition is set, its bar and brand) and BBTooltip
-  --motion-slow: 0.32s; // nothing reads it yet
-  --motion-easing: cubic-bezier(0.2, 0, 0, 1); // nothing reads it yet (parts keep their own easing); for your own transitions
-  --focus-ring-color: #3b82f6; // keyboard-focus outline: BBLink, BBButton, BBModal's close button, the form fields' text inputs and password toggle, and BBTable's filter box, row checkboxes and page buttons. It reaches 3:1 on white and on near-black pages but not on coloured surfaces (see "One scale"); set it to a colour that does where yours differ
-  --focus-ring-width: 2px; // as --focus-ring-color
-  --focus-ring-offset: 2px; // as --focus-ring-color
+  --bb-space-xxs: 0.25rem; // spacing steps: BBNavbar, BBNavbarItem, BBCard, BBTable, BBCollapsible and the form fields
+  --bb-space-xs: 0.5rem; // BBButton, BBNavbar, BBNavbarItem, BBCard, BBTable, BBModal, BBText, BBQuote, BBTooltip and the responsive mixins
+  --bb-space-s: 0.75rem; // BBNavbar, BBCard, BBTable
+  --bb-space-m: 1rem; // BBModal, BBNavbar, BBCard, BBTable, BBText, BBQuote, BBTooltip, BBCode, BBFieldSelectMultiple and the responsive mixins
+  --bb-space-l: 1.5rem; // BBModal
+  --bb-space-xl: 2rem; // BBModal and the responsive mixins
+  --bb-space-xxl: 3rem; // BBTable and the form fields
+  --bb-radius-s: 0.25rem; // corner steps: nothing reads it yet (the form fields' 0.25rem corner is a Sass variable, not this property)
+  --bb-radius-m: 0.5rem; // BBNavbar's brand box
+  --bb-radius-l: 1rem; // BBButton's helper bubble and question mark, BBNavbar's mobile menu button and (unless --navbar-item-border-radius is set) the corner of its mobile menu
+  --bb-radius-full: 9999px; // nothing reads it yet; for your own pills and circles
+  --bb-shadow-s: 0 1px 2px rgba(0, 0, 0, 0.08); // shadow steps: nothing reads them yet (every library shadow keeps its own value); for your own use and for setting a component's shadow variable, e.g. --card-elevation-low: var(--bb-shadow-s)
+  --bb-shadow-m: 0 4px 12px rgba(0, 0, 0, 0.12); // as --bb-shadow-s
+  --bb-shadow-l: 0 12px 32px rgba(0, 0, 0, 0.16); // as --bb-shadow-s
+  --bb-motion-fast: 0.15s; // BBTable and BBLoadingSpinner
+  --bb-motion-base: 0.2s; // BBButton, BBModal, BBTable, BBNavbar (its menu and, unless --navbar-transition is set, its bar and brand) and BBTooltip
+  --bb-motion-slow: 0.32s; // nothing reads it yet
+  --bb-motion-easing: cubic-bezier(0.2, 0, 0, 1); // nothing reads it yet (parts keep their own easing); for your own transitions
+  --bb-focus-ring-color: #3b82f6; // keyboard-focus outline: BBLink, BBButton, BBModal's close button, the form fields' text inputs and password toggle, and BBTable's filter box, row checkboxes and page buttons. It reaches 3:1 on white and on near-black pages but not on coloured surfaces (see "One scale"); set it to a colour that does where yours differ
+  --bb-focus-ring-width: 2px; // as --bb-focus-ring-color
+  --bb-focus-ring-offset: 2px; // as --bb-focus-ring-color
   // font family
   // Page router: set these to literal font names, e.g. 'Josefin Sans', 'Montserrat'.
   // App router: point them at the CSS variable(s) exposed by next/font, e.g. var(--font-lexend).
@@ -343,15 +343,15 @@ It is recommended to copy and paste this whole block into your `globals.scss` fi
 
 #### One scale
 
-Every part takes its spacing, corners, shadows and motion from one scale in `src/styles/_tokens.scss`. Set the custom properties above to change the scale everywhere at once. The part-specific variables (such as `--button-border-radius`) still win where you set them. Keyboard focus shows an outline in `--focus-ring-color`, and transitions stop when the visitor's system asks for less motion.
+Every part takes its spacing, corners, shadows and motion from one scale in `src/styles/_tokens.scss`. Set the custom properties above to change the scale everywhere at once. The part-specific variables (such as `--button-border-radius`) still win where you set them. Keyboard focus shows an outline in `--bb-focus-ring-color`, and transitions stop when the visitor's system asks for less motion.
 
 What that means in practice:
 
-- A step reads as `var(--space-m, 1rem)`: with nothing set, a part is the stylesheet it was. A part uses a step only where its old value was exactly that step's default.
-- Values that are not a step (`0.6rem`, `4px`, `0.15rem`, the hand-made shadows ...) are kept exactly, written once in `_tokens.scss` (`fixed()`), and have no custom property. Setting `--space-s` never changes them; to change one, set the part's own variable (`--button-base-padding`, `--button-border-radius`, `--card-border-radius`, `--card-elevation-*`, `--tooltip-*` ...).
+- A step reads as `var(--bb-space-m, 1rem)`: with nothing set, a part is the stylesheet it was. A part uses a step only where its old value was exactly that step's default.
+- Values that are not a step (`0.6rem`, `4px`, `0.15rem`, the hand-made shadows ...) are kept exactly, written once in `_tokens.scss` (`fixed()`), and have no custom property. Setting `--bb-space-s` never changes them; to change one, set the part's own variable (`--button-base-padding`, `--button-border-radius`, `--card-border-radius`, `--card-elevation-*`, `--tooltip-*` ...).
 - The loading spinner's turn keeps going when the visitor asks for less motion: it is the only sign that something is loading. Transitions in BBButton, BBModal's close button, BBTable, BBNavbar and BBTooltip stop; BBLoadingSpinner's fade does not.
 - The focus outline replaces the browser's own where a part used to hide it (the form fields' text inputs and BBTable's filter box) and is added to BBLink, BBButton and BBModal's close button. BBTable's row checkboxes and page buttons and the form fields' password toggle now show it too, instead of an outline fixed at 2px. It shows on `:focus-visible`: a keyboard user sees it, a mouse click on a button or link does not, but a text input shows it on a click as well, because browsers treat a text field as focus-visible however it was focused.
-- The default ring colour `#3b82f6` reaches 3:1 against white (3.68), `#fafafa` (3.52), `#f5f5f5` (3.37), `#181818` (4.83), `#121212` (5.09), `#1e1e1e` (4.53), `#2a2a2a` (3.90), `#333` (3.44) and `#3a3a3a` (3.09). It does not on a coloured surface: the template's primary `#3a71a8` (1.39), the library's `#78cdd7` (2.02), the template's secondary `#f26522` (1.17), its accent `#56c2e8` (1.80), a success green (1.32). That matters where a ring sits on a coloured card, footer or navbar bar (BBCard's primary, secondary and accent backgrounds and footers); set `--focus-ring-color` to a colour that reads there, for example `var(--text-color-primary)` or the page's text colour. BBModal's container keeps no ring: the script focuses it when it opens, so a ring would circle the whole screen.
+- The default ring colour `#3b82f6` reaches 3:1 against white (3.68), `#fafafa` (3.52), `#f5f5f5` (3.37), `#181818` (4.83), `#121212` (5.09), `#1e1e1e` (4.53), `#2a2a2a` (3.90), `#333` (3.44) and `#3a3a3a` (3.09). It does not on a coloured surface: the template's primary `#3a71a8` (1.39), the library's `#78cdd7` (2.02), the template's secondary `#f26522` (1.17), its accent `#56c2e8` (1.80), a success green (1.32). That matters where a ring sits on a coloured card, footer or navbar bar (BBCard's primary, secondary and accent backgrounds and footers); set `--bb-focus-ring-color` to a colour that reads there, for example `var(--text-color-primary)` or the page's text colour. BBModal's container keeps no ring: the script focuses it when it opens, so a ring would circle the whole screen.
 - The form fields' read-only plain text (`form_control_plaintext`) also shows the ring when focused, not just the editable inputs.
 - Your own stylesheet can use the same scale: `@use '<path to base_blocks>/src/styles/tokens' as tokens;` gives `tokens.space(m)`, `radius()`, `shadow()`, `motion()`, `easing()` (each returns the `var(--..., default)` text), `space-raw()` and `radius-raw()` (the plain value, for arithmetic), `fixed()`, and the `focus-ring` and `reduce-motion` mixins. An unknown step stops the build with the list of steps. The colours come through it too. The custom property names are written in `_tokens.scss`, this README and `scripts/check-tokens.cjs`.
 - The scale's step names and values are listed in `_tokens.scss`; `npm run lint` checks them, and checks that no part writes a spacing, corner, shadow or transition number of its own.
