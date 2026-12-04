@@ -126,6 +126,11 @@ export default defineConfig({
         },
       },
     },
+    // Build every spec once, before the first one runs. With Cypress 14's default (true) the
+    // dev server rebuilds for each spec only after its file watcher sees a touched file, and
+    // Cypress opens the spec without waiting for that build: when the watcher is slow, the
+    // browser gets the previous spec's bundle, the spec registers no tests and still exits 0.
+    justInTimeCompile: false,
     specPattern: 'cypress/component/**/[^_]*.cy.{js,jsx,ts,tsx}',
     indexHtmlFile: 'cypress/support/component-index.html',
     supportFile: 'cypress/support/component.ts',

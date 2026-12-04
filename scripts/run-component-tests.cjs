@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Runs the Cypress component tests and fails when a spec ran too few tests or never ran.
-// Cypress exits 0 for a spec that registered 0 tests (seen under machine load:
-// "0 passing (0ms)" after a clean compile), so the run's own per-spec totals are
-// checked here:
-//  - a spec at 0 is re-run once, alone, and logged; if it is still at 0 the command fails;
+// Cypress exits 0 for a spec that registered 0 tests. The known cause, Cypress 14's
+// justInTimeCompile serving a spec the previous spec's bundle, is switched off in
+// cypress.config.ts; the run's own per-spec totals are still checked here, so anything
+// else that empties a spec cannot pass quietly:
+//  - a spec at 0 is re-run once, alone, and logged (a second line of defence only: with the
+//    cause above fixed it should not fire); if it is still at 0 the command fails;
 //  - a spec that ran fewer tests than its file declares fails. The count is the `it(`,
 //    `it.only(` and `it.skip(` calls written out in the file, a MINIMUM for every spec: a
 //    loop or `.each` can only add tests, never remove one;

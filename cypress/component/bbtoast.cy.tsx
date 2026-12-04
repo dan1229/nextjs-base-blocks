@@ -136,9 +136,17 @@ describe('BBToast Component', () => {
   });
 
   it('showTextDismiss keeps the hover and focus tint and the toast text colour on the word (stylesheet)', () => {
+    // the word's button keeps the dismiss class, so the .dismiss hover and focus tint reaches it
+    cy.readFile('src/bbtoast/index.tsx').then((tsx: string) => {
+      expect(tsx).to.include('classNames(styles.dismiss, showTextDismiss && styles.dismiss_text)');
+    });
     cy.readFile('src/bbtoast/styles.module.scss').then((scss: string) => {
-      expect(scss).to.include('.dismiss_text');
-      expect(scss).to.match(/\.dismiss_text[^}]*\$toast-text-color/s);
+      const dismiss = scss.split('.container .dismiss {')[1].split('.container .dismiss_text {')[0];
+      const word = scss.split('.container .dismiss_text {')[1].split('\n}')[0];
+      expect(dismiss).to.match(/&:hover:not\(:disabled\),\s*&:focus-visible \{\s*background-color: color-mix\(in srgb, \$toast-text-color/);
+      // the word's own rule sets no background, so it cannot cover the tint
+      expect(word).not.to.include('background');
+      expect(word).to.match(/span \{\s*color: \$toast-text-color;/);
     });
   });
 
