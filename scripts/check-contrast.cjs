@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..');
 let failures = 0;
 
 function run (expr) {
-  const css = sass.compileString(`@use "src/styles/contrast"; a { x: ${expr}; }`, {
+  const css = sass.compileString(`@use "sass:color"; @use "src/styles/contrast"; a { x: ${expr}; }`, {
     loadPaths: [root],
     logger: sass.Logger.silent
   }).css;
@@ -97,6 +97,29 @@ check('readable-shade tries the other direction when the first one cannot reach'
 check('readable-shade stops at black when it cannot reach', run('contrast.readable-shade(#808080, (#ffffff,), 25)') === 'rgb(0, 0, 0)', run('contrast.readable-shade(#808080, (#ffffff,), 25)'));
 check('readable-shade stops at white when it cannot reach', run('contrast.readable-shade(#808080, (#000000,), 25)') === 'rgb(255, 255, 255)', run('contrast.readable-shade(#808080, (#000000,), 25)'));
 check('readable-shade never writes a lightness past 0 or 100', !/hsl|%/.test(run('contrast.readable-shade(#f26522, (#119922,), 4.5)')));
+
+// Out-of-gamut colours: color.adjust can push a colour past white or black (lightness 115%), and a
+// browser paints that as the clipped colour. The maths has to measure what is painted, so luminance
+// stays within 0..1 and a ratio within 1..21 whatever Sass hands it.
+const clipChannels = (h, s, l) => { // hsl() -> whole-free rgb channels, clipped to 0..255 the way a browser paints it
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const f = (n) => { const k = (n + h / 30) % 12; return 255 * Math.min(Math.max((l / 100) - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)), 0), 1); };
+  return [f(0), f(8), f(4)];
+};
+const pale = 'color.adjust(#e8f4ff, $lightness: 20%)'; // hsl(208.7, 100%, 115.5%): paints as white
+check('luminance of an out-of-gamut pale colour is at most 1', +run(`contrast.luminance(${pale})`) <= 1, run(`contrast.luminance(${pale})`));
+check('luminance of an out-of-gamut dark colour is at least 0', +run('contrast.luminance(color.adjust(#101820, $lightness: -30%))') >= 0, run('contrast.luminance(color.adjust(#101820, $lightness: -30%))'));
+near('an out-of-gamut pale colour against white is 1', `contrast.contrast-ratio(${pale}, #ffffff)`, 1);
+check('a contrast ratio stays within 1 and 21', (() => { const v = +run(`contrast.contrast-ratio(${pale}, color.adjust(#101820, $lightness: -30%))`); return v >= 1 && v <= 21; })(), run(`contrast.contrast-ratio(${pale}, color.adjust(#101820, $lightness: -30%))`));
+// the nav hover case: text stepped darker against a lightened accent that is really white
+for (const accent of ['#f5f0a0', '#ffeeaa', '#e8f4ff']) {
+  const bgExpr = `color.adjust(${accent}, $lightness: 20%)`;
+  const out = attempt(`contrast.readable-shade(color.adjust(${accent}, $lightness: -20%), (${bgExpr},))`);
+  const rgb = parse(out);
+  const painted = (() => { const [r, g, b] = hex(accent); const [R, G, B] = [r / 255, g / 255, b / 255]; const mx = Math.max(R, G, B), mn = Math.min(R, G, B); const l = (mx + mn) / 2; const d = mx - mn; const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)); return clipChannels(hue([r, g, b]), s * 100, Math.min(l * 100 + 20, 200)); })();
+  const got = rgb ? ratio(rgb, painted) : 0;
+  check(`readable-shade against the lightened ${accent} reads 4.5:1 on what is painted`, rgb !== null && got >= 4.5, `${out} ${got.toFixed(3)}`);
+}
 
 // loud failures with a plain message
 let m = fails('contrast.readable-shade(#808080, (#ffffff, #000000), 5)');

@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use 'sass:string';
 @forward 'colors';
 
 // TOKENS
@@ -69,7 +70,7 @@ $fixed: (
   px-3: 3px,
   em-0p5: 0.5em,
   em-1: 1em,
-  navbar-shadow-rainbow: unquote('rgb(85, 91, 255) 0px 0px 0px 3px, rgb(31, 193, 27) 0px 0px 0px 6px, rgb(255, 217, 19) 0px 0px 0px 9px, rgb(255, 156, 85) 0px 0px 0px 12px, rgb(255, 85, 85) 0px 0px 0px 15px')
+  navbar-shadow-rainbow: string.unquote('rgb(85, 91, 255) 0px 0px 0px 3px, rgb(31, 193, 27) 0px 0px 0px 6px, rgb(255, 217, 19) 0px 0px 0px 9px, rgb(255, 156, 85) 0px 0px 0px 12px, rgb(255, 85, 85) 0px 0px 0px 15px')
 );
 
 @function fixed($name) {

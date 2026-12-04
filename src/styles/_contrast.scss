@@ -16,8 +16,17 @@
   @return math.pow(math.div($c + 0.055, 1.055), 2.4);
 }
 
+// The colour a browser paints: color.adjust can push a colour past white or
+// black (hsl lightness 115%), and the browser clips that to the nearest
+// colour on screen. Measuring the unclipped numbers gives a luminance above
+// 1 or below 0, so every colour is clipped before it is measured or rounded.
+@function _painted($color) {
+  @return color.to-gamut($color, $space: rgb, $method: clip);
+}
+
 // A colour the maths can read: sass colour, fully opaque. A transparent
 // colour has no one contrast, so it is refused instead of read as black.
+// It comes back clipped to what a browser paints.
 @function _check($color) {
   @if meta.type-of($color) != 'color' {
     @error 'contrast: #{meta.inspect($color)} is not a colour (a var(--x) cannot be measured when the stylesheet is built).';
@@ -25,7 +34,7 @@
   @if color.channel($color, 'alpha') < 1 {
     @error 'contrast: #{meta.inspect($color)} is transparent. Give an opaque colour: contrast cannot be measured through transparency.';
   }
-  @return $color;
+  @return _painted($color);
 }
 
 // Relative luminance, 0 (black) to 1 (white). Opaque colours only.
@@ -55,7 +64,7 @@
 // The same colour with each channel rounded to a whole number, so it is
 // written out the same way (as rgb(r, g, b)) by every sass version.
 @function _whole($color) {
-  $rgb: color.to-space($color, rgb);
+  $rgb: color.to-space(_painted($color), rgb);
   @return rgb(
     math.round(color.channel($rgb, 'red', $space: rgb)),
     math.round(color.channel($rgb, 'green', $space: rgb)),
