@@ -1,7 +1,7 @@
 import React from 'react';
 import BBCard from '../../src/bbcard';
-import type { IPropsBBCard } from '../../src/bbcard';
 import { testResponsiveViewports, createTestData } from '../support/test-helpers';
+import type { IPropsBBCard } from '../../src/bbcard';
 
 describe('BBCard Component Tests', () => {
   const defaultProps: IPropsBBCard = {
@@ -78,7 +78,7 @@ describe('BBCard Component Tests', () => {
   });
 
   describe('Elevations', () => {
-    const elevations: Array<IPropsBBCard['elevation']> = ['none', 'low', 'med', 'high', 'default'];
+    const elevations: Array<IPropsBBCard['elevation']> = ['none', 'low', 'medium', 'high', 'default'];
 
     elevations.forEach((elevation) => {
       if (elevation) {

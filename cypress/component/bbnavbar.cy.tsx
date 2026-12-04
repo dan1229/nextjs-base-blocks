@@ -1,8 +1,8 @@
+import React from 'react';
 import BBNavbar from '../../src/bbnavbar';
 import BBNavbarItem from '../../src/bbnavbar_item';
-import type { IPropsBBNavbar } from '../../src/bbnavbar';
 import { testResponsiveViewports } from '../support/test-helpers';
-import React from 'react';
+import type { IPropsBBNavbar } from '../../src/bbnavbar';
 
 describe('BBNavbar Component Tests', () => {
   const defaultProps: IPropsBBNavbar = {

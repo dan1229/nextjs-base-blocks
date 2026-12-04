@@ -1,6 +1,7 @@
 import BBLoadingSpinner from '../../src/bbloading_spinner';
-import type { IPropsBBLoadingSpinner } from '../../src/bbloading_spinner';
 import { testResponsiveViewports } from '../support/test-helpers';
+import type { IPropsBBLoadingSpinner } from '../../src/bbloading_spinner';
+import type { TBBLoadingSpinnerColor } from '../../src/types';
 
 describe('BBLoadingSpinner Component Tests', () => {
   const defaultProps: IPropsBBLoadingSpinner = {};
@@ -49,9 +50,12 @@ describe('BBLoadingSpinner Component Tests', () => {
       });
     });
 
-    it('renders with custom color string', () => {
-      cy.mount(<BBLoadingSpinner {...defaultProps} color="#ff0000" as any />);
-      cy.get('div').should('exist');
+    it('falls back to the default colour for a colour that is not in the list', () => {
+      cy.mount(<BBLoadingSpinner {...defaultProps} />);
+      cy.get('span').first().invoke('attr', 'class').then((defaultClass) => {
+        cy.mount(<BBLoadingSpinner {...defaultProps} color={'#ff0000' as unknown as TBBLoadingSpinnerColor} />);
+        cy.get('span').first().should('have.attr', 'class', defaultClass);
+      });
     });
   });
 

@@ -1,10 +1,10 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import { getLabel } from '../../src/form_components/input_wrapper';
+import BBFieldCheckbox from '../../src/form_components/bbfield_checkbox';
+import BBFieldSelect from '../../src/form_components/bbfield_select';
 import BBFieldSelectMultiple from '../../src/form_components/bbfield_select_multiple';
 import BBFieldText from '../../src/form_components/bbfield_text';
-import BBFieldSelect from '../../src/form_components/bbfield_select';
-import BBFieldCheckbox from '../../src/form_components/bbfield_checkbox';
+import { getLabel } from '../../src/form_components/input_wrapper';
 
 // Test component that uses various form fields to test label generation
 const FormTestComponent: React.FC<{ fieldName: string; fieldType?: string; customLabel?: string }> = ({ 
@@ -18,7 +18,7 @@ const FormTestComponent: React.FC<{ fieldName: string; fieldType?: string; custo
     const commonProps = {
       fieldName,
       control,
-      register,
+      register: register(fieldName),
       label: customLabel,
     };
 
@@ -75,13 +75,13 @@ const GetLabelTestComponent: React.FC<{
       {testCases.map((testCase, index) => (
         <div key={index} data-testid={`test-case-${index}`}>
           <div data-testid={`input-${index}`}>
-            Field: "{testCase.fieldName}", Label: "{testCase.label || 'undefined'}"
+            Field: &quot;{testCase.fieldName}&quot;, Label: &quot;{testCase.label || 'undefined'}&quot;
           </div>
           <div data-testid={`result-${index}`}>
-            Result: "{getLabel(testCase.label, testCase.fieldName)}"
+            Result: &quot;{getLabel(testCase.label, testCase.fieldName)}&quot;
           </div>
           <div data-testid={`expected-${index}`}>
-            Expected: "{testCase.expected}"
+            Expected: &quot;{testCase.expected}&quot;
           </div>
         </div>
       ))}

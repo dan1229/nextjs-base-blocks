@@ -1,6 +1,6 @@
 import BBCollapsible from '../../src/bbcollapsible';
-import type { IPropsBBCollapsible } from '../../src/bbcollapsible';
 import { testResponsiveViewports } from '../support/test-helpers';
+import type { IPropsBBCollapsible } from '../../src/bbcollapsible';
 
 describe('BBCollapsible Component Tests', () => {
   const defaultProps: IPropsBBCollapsible = {

@@ -1,7 +1,7 @@
 import BBModal from '../../src/bbmodal';
 import BBTooltip from '../../src/bbtooltip';
-import type { IPropsBBTooltip } from '../../src/bbtooltip';
 import { testResponsiveViewports } from '../support/test-helpers';
+import type { IPropsBBTooltip } from '../../src/bbtooltip';
 
 describe('BBTooltip Component Tests', () => {
   const defaultProps: IPropsBBTooltip = {

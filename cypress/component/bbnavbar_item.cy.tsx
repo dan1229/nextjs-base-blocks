@@ -1,6 +1,6 @@
 import BBNavbarItem from '../../src/bbnavbar_item';
-import type { IPropsBBNavbarItem } from '../../src/bbnavbar_item';
 import { testResponsiveViewports } from '../support/test-helpers';
+import type { IPropsBBNavbarItem } from '../../src/bbnavbar_item';
 
 describe('BBNavbarItem Component Tests', () => {
   const defaultProps: IPropsBBNavbarItem = {

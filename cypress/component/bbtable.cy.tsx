@@ -1,8 +1,8 @@
 import React from 'react';
 import BBTable from '../../src/bbtable';
+import { testResponsiveViewports } from '../support/test-helpers';
 import type { IPropsBBTable } from '../../src/bbtable';
 import type { IBBTableColumn } from '../../src/types';
-import { testResponsiveViewports, createTestData } from '../support/test-helpers';
 
 describe('BBTable Component Tests', () => {
   const sampleData = [

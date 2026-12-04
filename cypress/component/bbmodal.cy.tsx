@@ -1,7 +1,7 @@
 import React from 'react';
 import BBModal from '../../src/bbmodal';
-import type { IPropsBBModal } from '../../src/bbmodal';
 import { testResponsiveViewports } from '../support/test-helpers';
+import type { IPropsBBModal } from '../../src/bbmodal';
 
 describe('BBModal Component Tests', () => {
   const defaultProps: IPropsBBModal = {
@@ -62,7 +62,7 @@ describe('BBModal Component Tests', () => {
       const onDismiss = cy.stub().as('onDismiss');
       cy.mount(<BBModal {...defaultProps} onDismiss={onDismiss} confirmCancel />);
       cy.window().then((win) => {
-        cy.stub(win, 'confirm').returns(false).as('confirm');
+        cy.stub(win, 'confirm').as('confirm').returns(false);
       });
       cy.focused().trigger('keydown', { key: 'Escape' });
       cy.get('@confirm').should('have.been.calledOnce');

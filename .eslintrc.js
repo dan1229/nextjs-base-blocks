@@ -7,7 +7,35 @@ module.exports = {
   extends: ['next', 'next/core-web-vitals', 'eslint:recommended', 'plugin:react/recommended', 'plugin:@typescript-eslint/recommended'],
   plugins: ['react', 'unused-imports', '@typescript-eslint'],
   parser: '@typescript-eslint/parser',
-  overrides: [],
+  overrides: [
+    {
+      // the specs are typed by their own tsconfig (the root one excludes cypress/)
+      files: ['cypress/**/*.ts', 'cypress/**/*.tsx'],
+      parserOptions: { project: './cypress/tsconfig.json' },
+      rules: {
+        'react/no-children-prop': 'off', // specs pass `children=` as a prop on purpose, to exercise the prop API
+        // the spec tsconfig is not strict, so this rule cannot tell an optional prop from a required one; its autofix
+        // removed `?.` from optional callbacks in two specs and broke 14 tests
+        '@typescript-eslint/no-unnecessary-condition': 'off',
+      },
+    },
+    {
+      // Cypress adds its commands by augmenting the `Cypress` namespace: a namespace is the only way to type them
+      files: ['cypress/support/**/*.ts'],
+      rules: { '@typescript-eslint/no-namespace': 'off' },
+    },
+    {
+      // Node scripts are plain CommonJS outside every tsconfig: parse without type information
+      files: ['scripts/**/*.cjs', 'scripts/**/*.js'],
+      parserOptions: { project: null, sourceType: 'script' },
+      env: { node: true },
+      rules: {
+        '@typescript-eslint/no-unnecessary-condition': 'off', // needs type information, which these files have none of
+        '@typescript-eslint/no-var-requires': 'off', // require() is the module system of a .cjs file
+        'import/order': 'off', // an inline require() is not an import
+      },
+    },
+  ],
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',

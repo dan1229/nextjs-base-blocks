@@ -233,7 +233,7 @@ check('the README documents every scale custom property', missing.length === 0, 
 const readmeLine = (start) => (readme.split('\n').find((l) => l.trim().startsWith(start)) || '');
 const ringLine = readmeLine('--bb-focus-ring-color:');
 const motionLine = readmeLine('- The loading spinner');
-const motionNames = (/Transitions in (.*?) stop/.exec(motionLine) || [, ''])[1];
+const motionNames = (/Transitions in (.*?) stop/.exec(motionLine) || ['', ''])[1];
 const names = (text) => [...text.matchAll(/BB[A-Za-z]+|form fields/g)].map((m) => m[0]);
 const want = (key) => [...new Set(behaviour.filter((b) => b[key]).map((b) => b[key]))];
 const ringNames = ringLine.split(':').slice(1).join(':'); // the sentence, not the property name

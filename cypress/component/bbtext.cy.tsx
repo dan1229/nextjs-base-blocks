@@ -1,7 +1,7 @@
 import React from 'react';
 import BBText from '../../src/bbtext';
-import type { IPropsBBText } from '../../src/bbtext';
 import { testResponsiveViewports, createTestData } from '../support/test-helpers';
+import type { IPropsBBText } from '../../src/bbtext';
 
 describe('BBText Component Tests', () => {
   beforeEach(() => {

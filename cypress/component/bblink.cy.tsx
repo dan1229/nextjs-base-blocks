@@ -1,6 +1,6 @@
 import BBLink from '../../src/bblink';
-import type { IPropsBBLink } from '../../src/bblink';
 import { testResponsiveViewports } from '../support/test-helpers';
+import type { IPropsBBLink } from '../../src/bblink';
 
 describe('BBLink Component Tests', () => {
   const defaultProps: IPropsBBLink = {

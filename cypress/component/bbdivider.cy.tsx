@@ -1,6 +1,6 @@
 import BBDivider from '../../src/bbdivider';
-import type { IPropsBBDivider } from '../../src/bbdivider';
 import { testResponsiveViewports } from '../support/test-helpers';
+import type { IPropsBBDivider } from '../../src/bbdivider';
 
 describe('BBDivider Component Tests', () => {
   const defaultProps: IPropsBBDivider = {};
