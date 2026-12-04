@@ -169,7 +169,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 // disabled
 .disabled {
   background-color: $grey-dark !important;
-  border: 1px solid $grey-darkest !important;
+  border: tokens.border-width(1px) solid $grey-darkest !important;
   color: $white !important;
 
   &:hover {
@@ -221,7 +221,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   left: 80%;
   transform: translateX(-50%);
   background-color: $white;
-  border: 1px solid $grey-light;
+  border: tokens.border-width(1px) solid $grey-light;
   border-radius: tokens.radius(l);
   padding: tokens.space(xxs);
   display: none; // Initially hide the helper text
@@ -276,7 +276,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 // PRIMARY
 .primary {
   background-color: $primary-color;
-  border: 1px solid $primary-color;
+  border: tokens.border-width(1px) solid $primary-color;
   color: $primary-text-color;
 
   // The label is a BBText that carries its own color class; the icon carries
@@ -317,7 +317,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
 .secondary {
   background-color: $secondary-color;
-  border: 1px solid $secondary-color;
+  border: tokens.border-width(1px) solid $secondary-color;
   color: $secondary-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
@@ -355,7 +355,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
 .accent {
   background-color: $accent-color;
-  border: 1px solid $accent-color;
+  border: tokens.border-width(1px) solid $accent-color;
   color: $accent-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
@@ -393,7 +393,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
 .danger {
   background-color: $danger-color;
-  border: 1px solid $danger-color;
+  border: tokens.border-width(1px) solid $danger-color;
   color: $danger-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
@@ -431,7 +431,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
 .success {
   background-color: $success-color;
-  border: 1px solid $success-color;
+  border: tokens.border-width(1px) solid $success-color;
   color: $success-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
@@ -469,7 +469,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
 .warning {
   background-color: $warning-color;
-  border: 1px solid $warning-color;
+  border: tokens.border-width(1px) solid $warning-color;
   color: $warning-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
@@ -507,7 +507,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
 .info {
   background-color: $info-color;
-  border: 1px solid $info-color;
+  border: tokens.border-width(1px) solid $info-color;
   color: $info-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
@@ -545,7 +545,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
 .black {
   background-color: $black;
-  border: 1px solid $black;
+  border: tokens.border-width(1px) solid $black;
   color: $white;
 
   &:hover {
@@ -578,13 +578,13 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
 .white {
   background-color: $white;
-  border: 1px solid $black;
+  border: tokens.border-width(1px) solid $black;
   color: $black;
 
   &:hover {
     color: $grey-light;
     background-color: $grey-lightest;
-    border: 1px solid $grey-light;
+    border: tokens.border-width(1px) solid $grey-light;
 
     * {
       color: $grey-light;
@@ -594,7 +594,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   &:focus {
     color: $grey-darkest;
     background-color: $grey-light;
-    border: 1px solid $grey-darkest;
+    border: tokens.border-width(1px) solid $grey-darkest;
 
     * {
       color: $grey-darkest;
@@ -604,7 +604,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   &:active {
     color: $grey-darkest;
     background-color: $grey-light;
-    border: 1px solid $grey-darkest;
+    border: tokens.border-width(1px) solid $grey-darkest;
 
     * {
       color: $grey-darkest;
@@ -615,7 +615,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 // INVERSE INFO
 .inverse_info {
   background-color: $inverse-background-color;
-  border: 2px solid $info-color;
+  border: tokens.border-width(2px) solid $info-color;
 
   * {
     color: $info-color;
@@ -623,7 +623,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:hover {
     background-color: $info-light-color;
-    border: 2px solid $info-dark-color;
+    border: tokens.border-width(2px) solid $info-dark-color;
 
     * {
       color: $info-dark-color;
@@ -632,19 +632,19 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:focus {
     background-color: $info-dark-color;
-    border: 2px solid $info-dark-color;
+    border: tokens.border-width(2px) solid $info-dark-color;
   }
 
   &:active {
     background-color: $info-dark-color;
-    border: 2px solid $info-dark-color;
+    border: tokens.border-width(2px) solid $info-dark-color;
   }
 }
 
 // INVERSE PRIMARY
 .inverse_primary {
   background-color: $inverse-background-color;
-  border: 2px solid $primary-color;
+  border: tokens.border-width(2px) solid $primary-color;
 
   * {
     color: $inverse-primary-text-color;
@@ -652,7 +652,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:hover {
     background-color: $primary-light-color;
-    border: 2px solid $primary-dark-color;
+    border: tokens.border-width(2px) solid $primary-dark-color;
 
     * {
       color: $inverse-primary-hover-text-color;
@@ -661,7 +661,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:focus {
     background-color: $primary-dark-color;
-    border: 2px solid $primary-dark-color;
+    border: tokens.border-width(2px) solid $primary-dark-color;
 
     * {
       color: $inverse-primary-focus-text-color;
@@ -670,7 +670,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:active {
     background-color: $primary-dark-color;
-    border: 2px solid $primary-dark-color;
+    border: tokens.border-width(2px) solid $primary-dark-color;
 
     * {
       color: $inverse-primary-focus-text-color;
@@ -681,7 +681,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 // INVERSE SECONDARY
 .inverse_secondary {
   background-color: $inverse-background-color;
-  border: 2px solid $secondary-color;
+  border: tokens.border-width(2px) solid $secondary-color;
 
   * {
     color: $inverse-secondary-text-color;
@@ -689,7 +689,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:hover {
     background-color: $secondary-light-color;
-    border: 2px solid $secondary-dark-color;
+    border: tokens.border-width(2px) solid $secondary-dark-color;
 
     * {
       color: $inverse-secondary-hover-text-color;
@@ -698,7 +698,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:focus {
     background-color: $secondary-dark-color;
-    border: 2px solid $secondary-dark-color;
+    border: tokens.border-width(2px) solid $secondary-dark-color;
 
     * {
       color: $inverse-secondary-focus-text-color;
@@ -707,7 +707,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:active {
     background-color: $secondary-dark-color;
-    border: 2px solid $secondary-dark-color;
+    border: tokens.border-width(2px) solid $secondary-dark-color;
 
     * {
       color: $inverse-secondary-focus-text-color;
@@ -718,7 +718,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 // INVERSE ACCENT
 .inverse_accent {
   background-color: $inverse-background-color;
-  border: 2px solid $accent-color;
+  border: tokens.border-width(2px) solid $accent-color;
 
   * {
     color: $inverse-accent-text-color;
@@ -726,7 +726,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:hover {
     background-color: $accent-light-color;
-    border: 2px solid $accent-dark-color;
+    border: tokens.border-width(2px) solid $accent-dark-color;
 
     * {
       color: $inverse-accent-hover-text-color;
@@ -735,7 +735,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:focus {
     background-color: $accent-dark-color;
-    border: 2px solid $accent-dark-color;
+    border: tokens.border-width(2px) solid $accent-dark-color;
 
     * {
       color: $inverse-accent-focus-text-color;
@@ -744,7 +744,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:active {
     background-color: $accent-dark-color;
-    border: 2px solid $accent-dark-color;
+    border: tokens.border-width(2px) solid $accent-dark-color;
 
     * {
       color: $inverse-accent-focus-text-color;
@@ -755,7 +755,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 // INVERSE DANGER
 .inverse_danger {
   background-color: $inverse-background-color;
-  border: 2px solid $danger-color;
+  border: tokens.border-width(2px) solid $danger-color;
 
   * {
     color: $danger-color;
@@ -763,7 +763,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:hover {
     background-color: $danger-light-color;
-    border: 2px solid $danger-dark-color;
+    border: tokens.border-width(2px) solid $danger-dark-color;
 
     * {
       color: $danger-dark-color;
@@ -772,19 +772,19 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:focus {
     background-color: $danger-dark-color;
-    border: 2px solid $danger-dark-color;
+    border: tokens.border-width(2px) solid $danger-dark-color;
   }
 
   &:active {
     background-color: $danger-dark-color;
-    border: 2px solid $danger-dark-color;
+    border: tokens.border-width(2px) solid $danger-dark-color;
   }
 }
 
 // INVERSE SUCCESS
 .inverse_success {
   background-color: $inverse-background-color;
-  border: 2px solid $success-color;
+  border: tokens.border-width(2px) solid $success-color;
 
   * {
     color: $success-color;
@@ -792,7 +792,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:hover {
     background-color: $success-light-color;
-    border: 2px solid $success-dark-color;
+    border: tokens.border-width(2px) solid $success-dark-color;
 
     * {
       color: $success-dark-color;
@@ -801,19 +801,19 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:focus {
     background-color: $success-dark-color;
-    border: 2px solid $success-dark-color;
+    border: tokens.border-width(2px) solid $success-dark-color;
   }
 
   &:active {
     background-color: $success-dark-color;
-    border: 2px solid $success-dark-color;
+    border: tokens.border-width(2px) solid $success-dark-color;
   }
 }
 
 // INVERSE WARNING
 .inverse_warning {
   background-color: $inverse-background-color;
-  border: 2px solid $warning-color;
+  border: tokens.border-width(2px) solid $warning-color;
 
   * {
     color: $warning-color;
@@ -821,7 +821,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:hover {
     background-color: $warning-light-color;
-    border: 2px solid $warning-dark-color;
+    border: tokens.border-width(2px) solid $warning-dark-color;
 
     * {
       color: $warning-dark-color;
@@ -830,19 +830,19 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:focus {
     background-color: $warning-dark-color;
-    border: 2px solid $warning-dark-color;
+    border: tokens.border-width(2px) solid $warning-dark-color;
   }
 
   &:active {
     background-color: $warning-dark-color;
-    border: 2px solid $warning-dark-color;
+    border: tokens.border-width(2px) solid $warning-dark-color;
   }
 }
 
 // TRANSPARENT PRIMARY
 .transparent_primary {
   background-color: transparent;
-  border: 1px solid $primary-color;
+  border: tokens.border-width(1px) solid $primary-color;
 
   * {
     color: $primary-color;
@@ -850,7 +850,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:hover {
     background-color: $primary-light-color;
-    border: 1px solid $primary-dark-color;
+    border: tokens.border-width(1px) solid $primary-dark-color;
 
     * {
       color: $primary-dark-color;
@@ -859,19 +859,19 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:focus {
     background-color: $primary-dark-color;
-    border: 1px solid $primary-dark-color;
+    border: tokens.border-width(1px) solid $primary-dark-color;
   }
 
   &:active {
     background-color: $primary-dark-color;
-    border: 1px solid $primary-dark-color;
+    border: tokens.border-width(1px) solid $primary-dark-color;
   }
 }
 
 // TRANSPARENT SECONDARY
 .transparent_secondary {
   background-color: transparent;
-  border: 1px solid $secondary-color;
+  border: tokens.border-width(1px) solid $secondary-color;
 
   * {
     color: $secondary-color;
@@ -879,7 +879,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:hover {
     background-color: $secondary-light-color;
-    border: 1px solid $secondary-dark-color;
+    border: tokens.border-width(1px) solid $secondary-dark-color;
 
     * {
       color: $secondary-dark-color;
@@ -888,19 +888,19 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:focus {
     background-color: $secondary-dark-color;
-    border: 1px solid $secondary-dark-color;
+    border: tokens.border-width(1px) solid $secondary-dark-color;
   }
 
   &:active {
     background-color: $secondary-dark-color;
-    border: 1px solid $secondary-dark-color;
+    border: tokens.border-width(1px) solid $secondary-dark-color;
   }
 }
 
 // TRANSPARENT ACCENT
 .transparent_accent {
   background-color: transparent;
-  border: 1px solid $accent-color;
+  border: tokens.border-width(1px) solid $accent-color;
 
   * {
     color: $accent-color;
@@ -908,7 +908,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:hover {
     background-color: $accent-light-color;
-    border: 1px solid $accent-dark-color;
+    border: tokens.border-width(1px) solid $accent-dark-color;
 
     * {
       color: $accent-dark-color;
@@ -917,12 +917,12 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
   &:focus {
     background-color: $accent-dark-color;
-    border: 1px solid $accent-dark-color;
+    border: tokens.border-width(1px) solid $accent-dark-color;
   }
 
   &:active {
     background-color: $accent-dark-color;
-    border: 1px solid $accent-dark-color;
+    border: tokens.border-width(1px) solid $accent-dark-color;
   }
 }
 

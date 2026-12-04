@@ -97,7 +97,7 @@ $form-error-color: var(--form-error-color, var(--danger-color, #da2f2f)) !defaul
   background-color: $input-bg;
   background-clip: padding-box;
   box-sizing: border-box;
-  border: $input-border-width solid $input-border-color;
+  border: tokens.border-width($input-border-width) solid $input-border-color;
   appearance: none; // Fix appearance for date inputs in Safari
   border-radius: $input-border-radius;
 
@@ -179,7 +179,7 @@ $form-error-color: var(--form-error-color, var(--danger-color, #da2f2f)) !defaul
     border-color: $form-file-button-border-color;
     border-style: solid;
     border-width: 0;
-    border-inline-end-width: $input-border-width;
+    border-inline-end-width: tokens.border-width($input-border-width);
     border-radius: 0; // stylelint-disable-line property-disallowed-list
   }
 
@@ -233,7 +233,7 @@ select.form_control {
   color: $input-plaintext-color;
   background-color: transparent;
   border: solid transparent;
-  border-width: $input-border-width 0;
+  border-width: tokens.border-width($input-border-width) 0;
 
   @include tokens.focus-ring;
 

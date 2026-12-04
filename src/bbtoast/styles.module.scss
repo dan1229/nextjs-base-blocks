@@ -16,7 +16,7 @@ $toast-text-color: var(--toast-text-color, var(--text-color-default, #000000));
   padding: tokens.space(s);
   background-color: $toast-background-color;
   color: $toast-text-color;
-  border-left: 4px solid transparent;
+  border-left: tokens.border-width(4px) solid transparent;
   border-radius: tokens.radius(m);
   box-shadow: tokens.shadow(m);
   // a toast has no slide or fade of its own; nothing to stop, and the mixin keeps it that way

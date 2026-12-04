@@ -52,6 +52,12 @@ $focus-ring-color: #3b82f6;
 @function radius($step) { @return _step('radius', $radius, $step); }
 @function shadow($step) { @return _step('shadow', $shadow, $step); }
 @function motion($step) { @return _step('motion', $motion, $step); }
+// A border's width. Each part passes the width it has always used, so with
+// nothing set it looks as before; set --border-width to change them all.
+// Unprefixed on purpose, like --card-border-thickness: it is the project's own
+// look setting, not a step of the scale. A width of 0 or none is written as it
+// is and never goes through here, so a part with no border cannot gain one.
+@function border-width($default) { @return var(--border-width, #{$default}); }
 // The step's plain value, for Sass arithmetic (a var() cannot be multiplied).
 // No custom property is read, so setting one changes nothing here.
 @function space-raw($step) { @return _known('space', $space, $step); }

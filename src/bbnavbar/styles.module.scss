@@ -498,7 +498,7 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
      * nothing behind it here and shows the page through the drawer.
      */
     background-color: transparent;
-    border: 1px solid $bg-dark-color;
+    border: tokens.border-width(1px) solid $bg-dark-color;
     padding: 0;
     gap: 0;
     animation: slideIn tokens.motion(base) tokens.easing();

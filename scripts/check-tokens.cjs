@@ -165,6 +165,33 @@ const wrong = clean.filter((h) => strays(`a { ${h}; }`).length !== 0);
 check('the stray-number scan passes a step, 0, 50%, an interpolated step and a fixed() name', wrong.length === 0, wrong.join(' | '));
 check('the spinner turn is the one animation allowed a number', strays('a { animation: spin 1s linear infinite; }', 'src/bbloading_spinner/styles.module.scss').length === 0 && strays('a { animation: spin 1s linear infinite; }', 'src/bbcard/styles.module.scss').length === 1);
 
+// no border width of a part's own: every border width goes through tokens.border-width(<its width>), so
+// a project sets --border-width once and every part follows. Same declaration-by-declaration read as above.
+// A width of 0, none or a variable is not a literal number, so a part with no border never gains one.
+// tokens.border-width(...) itself is removed first, so the width inside it is the allowed spelling.
+const BORDER_PROPERTY = /^border(-(top|right|bottom|left|inline|block)(-(start|end))?)?(-width)?$/;
+function bareBorders (text) {
+  const bare = interpolated(text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, ''))
+    .replace(/tokens\.border-width\([^()]*\)/g, 'W');
+  const out = [];
+  for (const m of bare.matchAll(/(?:^|[;{}])\s*([$a-z-][\w-]*)\s*:([^;{}]*)/g)) {
+    if (BORDER_PROPERTY.test(m[1]) && NUMBER.test(m[2])) out.push(`${m[1]}:${m[2].replace(/\s+/g, ' ')}`);
+  }
+  return out;
+}
+const bareBorderHits = [];
+for (const f of all) {
+  if (f.includes('bbdivider')) continue; // a divider's thickness steps are not a part's border
+  for (const d of bareBorders(fs.readFileSync(f, 'utf8'))) bareBorderHits.push(`${path.relative(root, f)}: ${d}`);
+}
+check('every border width goes through tokens.border-width() (a literal width of its own fails)', bareBorderHits.length === 0, `\n${bareBorderHits.join('\n')}`);
+check('border-width() is var(--border-width, <the width the part passes>)', value('tokens.border-width(2px)') === 'var(--border-width, 2px)' && value('tokens.border-width(0.2rem)') === 'var(--border-width, 0.2rem)', value('tokens.border-width(2px)'));
+const borderProbe = bareBorders('a { border: 1px solid red; border-bottom: 2px solid red; border-width: 3px 0; border-inline-end-width: 0.2rem; }');
+check('the bare-border scan finds border, border-<side>, border-width and logical-side widths', borderProbe.length === 4, borderProbe.join(' | '));
+const borderClean = ['border: tokens.border-width(1px) solid red', 'border: none', 'border: 0 !important', 'border-width: tokens.border-width($w) 0', 'border-top: tokens.border-width(1px) solid transparent !important', 'border-left-color: red', 'border-radius: 4px', 'border: $thickness solid red', 'border-style: solid'];
+const borderWrong = borderClean.filter((h) => bareBorders(`a { ${h}; }`).length !== 0);
+check('the bare-border scan passes border-width(), none, 0, a variable, a colour, a radius and a style', borderWrong.length === 0, borderWrong.join(' | '));
+
 // every fixed value is used, every step a part names exists (the compile above stops on a bad one)
 const used = new Set();
 for (const f of all) for (const m of fs.readFileSync(f, 'utf8').matchAll(/tokens\.fixed\(([a-z0-9-]+)\)/g)) used.add(m[1]);
@@ -174,7 +201,7 @@ check('every fixed() value is used by a part', unused.length === 0, unused.join(
 
 // every custom property the scale reads is in the README's SCSS Variables list
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-const props = ['--bb-motion-easing', '--bb-focus-ring-color', '--bb-focus-ring-width', '--bb-focus-ring-offset'];
+const props = ['--border-width', '--bb-motion-easing', '--bb-focus-ring-color', '--bb-focus-ring-width', '--bb-focus-ring-offset'];
 for (const [fn, steps] of Object.entries(scales)) for (const s of Object.keys(steps)) props.push(`--bb-${fn}-${s}`);
 const missing = props.filter((p) => !readme.includes(`${p}:`));
 check('the README documents every scale custom property', missing.length === 0, missing.join(', '));

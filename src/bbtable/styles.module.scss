@@ -32,7 +32,7 @@ $card-background-default-color: var(--card-background-default-color, #ffffff);
 $card-border-default-color: var(--card-border-default-color, #e0e0e0);
 
 $border-radius: var(--card-border-radius, #{tokens.radius(m)});
-$border-thickness: var(--card-border-thickness, 2px);
+$border-thickness: var(--card-border-thickness, #{tokens.border-width(2px)});
 $elevation-default: var(
   --card-elevation-default,
   rgba(0, 0, 0, 0.2) 0px 2px 4px
@@ -127,7 +127,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
   text-align: left;
   font-weight: 600;
   color: $grey-darkest;
-  border-bottom: 1px solid $card-border-default-color;
+  border-bottom: tokens.border-width(1px) solid $card-border-default-color;
   position: relative;
   vertical-align: top;
 
@@ -172,7 +172,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
   width: 100%;
   margin-top: tokens.space(xs);
   padding: tokens.space(xxs);
-  border: 1px solid $card-border-default-color;
+  border: tokens.border-width(1px) solid $card-border-default-color;
   border-radius: $border-radius;
   font-size: 0.75rem;
   background-color: $white;
@@ -187,7 +187,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 // Table body
 .tbody {
   .tr {
-    border-bottom: 1px solid $card-border-default-color;
+    border-bottom: tokens.border-width(1px) solid $card-border-default-color;
     transition: background-color tokens.motion(fast) tokens.easing();
     @include tokens.reduce-motion;
 
@@ -232,11 +232,11 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 }
 
 .bordered {
-  border: 2px solid $card-border-default-color;
+  border: tokens.border-width(2px) solid $card-border-default-color;
 
   .th,
   .td {
-    border-right: 1px solid $card-border-default-color;
+    border-right: tokens.border-width(1px) solid $card-border-default-color;
 
     &:last-child {
       border-right: none;
@@ -315,7 +315,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 
 .mobile_card {
   padding: tokens.space(m);
-  border-bottom: 1px solid $card-border-default-color;
+  border-bottom: tokens.border-width(1px) solid $card-border-default-color;
   background-color: $white;
   transition: background-color tokens.motion(fast) tokens.easing();
   @include tokens.reduce-motion;
@@ -340,7 +340,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 .mobile_select {
   margin-bottom: tokens.space(s);
   padding-bottom: tokens.space(s);
-  border-bottom: 1px solid $card-border-default-color;
+  border-bottom: tokens.border-width(1px) solid $card-border-default-color;
 }
 
 .mobile_field {
@@ -351,7 +351,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
   gap: tokens.space(m);
 
   &:not(:last-child) {
-    border-bottom: 1px solid rgba($card-border-default-color, 0.5);
+    border-bottom: tokens.border-width(1px) solid rgba($card-border-default-color, 0.5);
   }
 }
 
@@ -377,7 +377,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
   gap: tokens.space(m);
   padding: tokens.space(m);
   background-color: $table-header-bg;
-  border-top: 1px solid $card-border-default-color;
+  border-top: tokens.border-width(1px) solid $card-border-default-color;
 }
 
 .pagination_button {

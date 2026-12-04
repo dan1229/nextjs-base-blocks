@@ -7,7 +7,7 @@ $bg-dark-color: var(--bg-dark-color, #1c1c1c);
 $bg-color: var(--bg-color, #303030);
 $bg-light-color: var(--bg-light-color, #303030);
 
-$border-thickness: var(--navbar-item-border-thickness, 2px);
+$border-thickness: var(--navbar-item-border-thickness, #{tokens.border-width(2px)});
 $border-default-color: var(--navbar-item-border-default-color, #e0e0e0);
 
 // colors
