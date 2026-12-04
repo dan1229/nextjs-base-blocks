@@ -1,11 +1,18 @@
 #!/usr/bin/env node
-// Runs the Cypress component tests and fails when a spec ran 0 tests.
+// Runs the Cypress component tests and fails when a spec ran too few tests or never ran.
 // Cypress exits 0 for a spec that registered 0 tests (seen under machine load:
 // "0 passing (0ms)" after a clean compile), so the run's own per-spec totals are
-// checked here. A spec at 0 is re-run once, alone, and logged; if it is still at 0
-// the command fails. A spec whose ran-count is below the number of `it(` calls in
-// its file also fails (files that loop or use `.each` are skipped for that check).
-// Extra arguments are passed to Cypress.
+// checked here:
+//  - a spec at 0 is re-run once, alone, and logged; if it is still at 0 the command fails;
+//  - a spec that ran fewer tests than its file declares fails. The count is the `it(`,
+//    `it.only(` and `it.skip(` calls written out in the file, a MINIMUM for every spec: a
+//    loop or `.each` can only add tests, never remove one;
+//  - a spec file on disk (the specPattern in cypress.config.ts) that is absent from the
+//    results never started, and fails;
+//  - no results file means Cypress did not finish: that fails. If no spec ran at all (no
+//    file, or an empty one: the browser failed to start) the whole run is repeated ONCE and
+//    the repeat is printed; when some specs ran there is no retry, so a crash is not hidden.
+// Extra arguments are passed to Cypress; with a --spec among them the on-disk comparison is skipped.
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -27,6 +34,17 @@ function runCypress(specs) {
   return { status: r.status === null ? 1 : r.status, results };
 }
 
+// Every spec file the specPattern in cypress.config.ts matches: cypress/component/**/[^_]*.cy.{js,jsx,ts,tsx}
+function specsOnDisk(dir = path.join('cypress', 'component')) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) return specsOnDisk(p);
+    return !e.name.startsWith('_') && /\.cy\.(js|jsx|ts|tsx)$/.test(e.name) ? [p.split(path.sep).join('/')] : [];
+  });
+}
+
+// The tests written out as `it(` / `it.only(` / `it.skip(` at the start of a line, comments left out.
+// A loop can add more at run time, so this is the least a spec must report.
 function declared(spec) {
   let src;
   try {
@@ -34,7 +52,7 @@ function declared(spec) {
   } catch (e) {
     return null;
   }
-  if (/\.each\(|forEach\(|\bfor \(/.test(src)) return null;
+  src = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   return (src.match(/^\s*it(\.only|\.skip)?\(/gm) || []).length;
 }
 
@@ -43,8 +61,14 @@ const fail = (msg) => {
   process.exit(1);
 };
 
-const first = runCypress(null);
-if (!first.results) fail('Cypress wrote no per-spec results (it did not finish); exit code ' + first.status);
+let first = runCypress(null);
+if (!first.results || first.results.length === 0) {
+  console.error('\nTEST GUARD: no spec ran (exit code ' + first.status + '; the browser may have failed to start).');
+  console.error('TEST GUARD: running the whole suite again, once.');
+  first = runCypress(null);
+  if (!first.results) fail('Cypress wrote no per-spec results (it did not finish), also on the one retry; exit code ' + first.status);
+  if (first.results.length === 0) fail('no spec ran, also on the one retry; exit code ' + first.status);
+}
 let results = first.results;
 let status = first.status;
 
@@ -61,6 +85,10 @@ if (empty.length) {
 }
 
 const problems = [];
+if (!extra.some((a) => a === '--spec' || a === '-s' || a.startsWith('--spec='))) {
+  const ran = new Set(results.map((s) => s.spec));
+  specsOnDisk().filter((f) => !ran.has(f)).forEach((f) => problems.push(f + ' is a spec file but reported no results (it never ran)'));
+}
 results.forEach((s) => {
   if (s.tests === 0) problems.push(s.spec + ' ran 0 tests');
   const n = declared(s.spec);

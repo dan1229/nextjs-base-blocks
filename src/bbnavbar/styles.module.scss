@@ -481,7 +481,7 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
     min-width: 30vw;
     display: none;
     flex-direction: column;
-    box-shadow: tokens.shadow(s);
+    box-shadow: tokens.shadow(m); // floats over the page, so the larger step
     /* need to add small border radius to match the navbar item */
     border-radius: calc($navbar-item-border-radius + #{tokens.fixed(px-2)});
     z-index: 11;

@@ -109,13 +109,31 @@ for (const [file, css] of Object.entries(compiled)) {
 // no spacing, corner, shadow or animation number of a part's own (the ticket's check, as code).
 // Read declaration by declaration, not line by line: a value that runs over several lines or sits
 // inside calc() is checked like any other. A number in a comment is not one.
-const OWN_PROPERTY = /^(padding|margin|gap|row-gap|column-gap|border-radius|box-shadow|transition|transition-duration)(-[a-z]+)*$/;
-const OWN_VARIABLE = /^\$[a-z-]*(padding|margin|gap|radius|shadow|transition|duration|spacing)[a-z-]*$/;
-const NUMBER = /[0-9.]+(px|rem|em|ms|s)\b/;
-function strays (text) {
-  const bare = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, '');
+// A number is any digits with a length or time unit, in any case (8PX, 5pt, 2ch, 3vh, 0.3s), or a
+// unit straight after an interpolation (#{4*4}px). The loading spinner's own animation shorthand
+// (its turn) is the one exception the ticket names; a transition or animation anywhere else needs a step.
+const OWN_PROPERTY = /^(padding|margin|gap|row-gap|column-gap|border-radius|box-shadow|transition|animation)(-[a-z]+)*$/;
+const OWN_VARIABLE = /^\$[a-z-]*(padding|margin|gap|radius|shadow|transition|animation|duration|spacing)[a-z-]*$/;
+const UNITS = 'px|rem|em|ex|ch|cap|ic|lh|rlh|cm|mm|q|in|pt|pc|vw|vh|vi|vb|vmin|vmax|[sld]v(?:w|h|i|b|min|max)|ms|s';
+const NUMBER = new RegExp(`(?:[0-9.]|\\))(?:${UNITS})(?![\\w-])`, 'i');
+const SPINNER_TURN = /bbloading_spinner/;
+// "#{...}" becomes "(...)" so its braces do not cut the declaration short and the unit after it is seen
+function interpolated (text) {
+  let out = '';
+  const depth = [];
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '#' && text[i + 1] === '{') { out += '('; depth.push(1); i++; continue; }
+    if (depth.length && text[i] === '{') depth.push(0);
+    if (depth.length && text[i] === '}') { out += depth.pop() ? ')' : '}'; continue; }
+    out += text[i];
+  }
+  return out;
+}
+function strays (text, file = '') {
+  const bare = interpolated(text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, ''));
   const out = [];
   for (const m of bare.matchAll(/(?:^|[;{}])\s*([$a-z-][\w-]*)\s*:([^;{}]*)/g)) {
+    if (m[1] === 'animation' && SPINNER_TURN.test(file)) continue;
     if ((OWN_PROPERTY.test(m[1]) || OWN_VARIABLE.test(m[1])) && NUMBER.test(m[2])) {
       out.push(`${m[1]}:${m[2].replace(/\s+/g, ' ')}`);
     }
@@ -123,11 +141,18 @@ function strays (text) {
   return out;
 }
 const stray = [];
-for (const f of all) for (const d of strays(fs.readFileSync(f, 'utf8'))) stray.push(`${path.relative(root, f)}: ${d}`);
+for (const f of all) for (const d of strays(fs.readFileSync(f, 'utf8'), f)) stray.push(`${path.relative(root, f)}: ${d}`);
 check('no part sets a spacing, corner, shadow or transition from a number of its own (multi-line values and calc() included)', stray.length === 0, `\n${stray.join('\n')}`);
 // the scan itself: it must see a number on its own line and one inside calc()
 const probe = strays('a {\n  box-shadow:\n    0 0 5px red;\n  border-radius: calc($r + 2px);\n  padding: tokens.space(m);\n  // margin: 4px;\n}');
 check('the stray-number scan finds a multi-line value and a number inside calc(), and skips comments', probe.length === 2, probe.join(' | '));
+const holes = ['padding: 5pt', 'margin: 2ch 3vh', 'animation: fade 0.3s', 'gap: 8PX', 'padding: #{4*4}px', 'animation-duration: 300ms', 'transition-delay: 1S', 'margin: 2DVH'];
+const missed = holes.filter((h) => strays(`a { ${h}; }`).length !== 1);
+check('the stray-number scan finds pt, ch, vh, upper-case units, an animation time and an interpolated number', missed.length === 0, missed.join(' | '));
+const clean = ['padding: tokens.space(m)', 'margin: 0 auto', 'border-radius: 50%', 'padding: #{tokens.space(m)} #{tokens.fixed(px-2)}', 'margin-top: calc(#{tokens.space(s)} * -1)', 'transition: color tokens.motion(base) tokens.easing()', 'animation: slideIn tokens.motion(base) tokens.easing()', 'box-shadow: tokens.shadow(m)'];
+const wrong = clean.filter((h) => strays(`a { ${h}; }`).length !== 0);
+check('the stray-number scan passes a step, 0, 50%, an interpolated step and a fixed() name', wrong.length === 0, wrong.join(' | '));
+check('the spinner turn is the one animation allowed a number', strays('a { animation: spin 1s linear infinite; }', 'src/bbloading_spinner/styles.module.scss').length === 0 && strays('a { animation: spin 1s linear infinite; }', 'src/bbcard/styles.module.scss').length === 1);
 
 // every fixed value is used, every step a part names exists (the compile above stops on a bad one)
 const used = new Set();

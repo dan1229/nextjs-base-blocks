@@ -39,6 +39,7 @@ $section-border-color: var(--card-section-border-color, rgba(0, 0, 0, 0.1));
 // variables
 $border-radius: var(--card-border-radius, #{tokens.radius(m)});
 $border-thickness: var(--card-border-thickness, 2px);
+// The scale has three shadows for four elevations: default and low share the small one
 $elevation-default: var(--card-elevation-default, #{tokens.shadow(s)});
 $elevation-low: var(--card-elevation-low, #{tokens.shadow(s)});
 $elevation-med: var(--card-elevation-med, #{tokens.shadow(m)});
@@ -68,6 +69,12 @@ $elevation-high: var(--card-elevation-high, #{tokens.shadow(l)});
     cursor: pointer;
     transform: translateY(-1%);
     box-shadow: tokens.shadow(m);
+  }
+
+  // a medium or high card lifts to the next step instead of getting flatter
+  &.elevation_medium:hover,
+  &.elevation_high:hover {
+    box-shadow: tokens.shadow(l);
   }
 }
 

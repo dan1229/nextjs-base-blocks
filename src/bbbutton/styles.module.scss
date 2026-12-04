@@ -63,6 +63,8 @@ $button-base-padding: var(--button-base-padding, #{tokens.space(s)});
 // the hover lift and shadow; `none` turns either off, and the shadow replaces an elevated button's own while hovered
 $button-hover-transform: var(--button-hover-transform, translateY(-1px));
 $button-hover-shadow: var(--button-hover-shadow, #{tokens.shadow(m)});
+// a medium or high button already rests on the hover step or near it, so it lifts to the next one and never gets flatter
+$button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
 
 // base
 .base {
@@ -83,6 +85,11 @@ $button-hover-shadow: var(--button-hover-shadow, #{tokens.shadow(m)});
   &:hover:not(.disabled) {
     transform: $button-hover-transform;
     box-shadow: $button-hover-shadow;
+  }
+
+  &.elevation_medium:hover:not(.disabled),
+  &.elevation_high:hover:not(.disabled) {
+    box-shadow: $button-hover-shadow-raised;
   }
 
   &:active:not(.disabled) {

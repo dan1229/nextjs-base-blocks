@@ -219,7 +219,7 @@ $navbar-item-text-underline-offset-active: var(--navbar-item-text-underline-offs
   min-width: 100%;
   z-index: 11;
 
-  box-shadow: tokens.shadow(s);
+  box-shadow: tokens.shadow(m); // floats over the page, so the larger step
 
   li {
     margin: 0;
