@@ -12,6 +12,14 @@ describe('BBEmptyState Component', () => {
     cy.get('h2').should('not.exist');
   });
 
+  it('a headingLevel outside 1-6 (or not a number) renders an h2, never an h7', () => {
+    for (const level of [7, 0, -1, NaN, 2.5]) {
+      cy.mount(<BBEmptyState title="A title" headingLevel={level as 2} />);
+      cy.get('h2').should('contain.text', 'A title');
+      cy.get('h7, h0').should('not.exist');
+    }
+  });
+
   it('shows the description', () => {
     cy.mount(<BBEmptyState title="t" description="A description" />);
     cy.contains('A description').should('exist');
@@ -45,6 +53,15 @@ describe('BBEmptyState Component', () => {
     cy.mount(<BBEmptyState title="t" action={{ text: 'Go', href: '/there' }} />);
     cy.get('a').should('contain.text', 'Go').and('have.attr', 'href', '/there');
     cy.get('button').should('not.exist');
+  });
+
+  it('an action with both href and onClick is a link that calls onClick on click, with no console warning', () => {
+    const onClick = cy.stub();
+    cy.window().then((win) => cy.spy(win.console, 'warn').as('warn'));
+    cy.mount(<BBEmptyState title="t" action={{ text: 'Go', href: '#there', onClick }} />);
+    cy.get('a').should('have.attr', 'href', '#there').click();
+    cy.then(() => expect(onClick).to.have.been.calledOnce);
+    cy.get('@warn').should('not.have.been.called');
   });
 
   it('draws no button and no link without an action', () => {

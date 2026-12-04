@@ -1,7 +1,7 @@
 import BBSkeleton from '../../src/bbskeleton';
 
 describe('BBSkeleton Component', () => {
-  it('is a status that holds the text Loading by default', () => {
+  it('is marked up as a status that holds the text Loading by default', () => {
     cy.mount(<BBSkeleton />);
     cy.get('[role="status"]').should('contain.text', 'Loading');
   });
@@ -21,6 +21,19 @@ describe('BBSkeleton Component', () => {
     cy.get('[data-skeleton-shape]').should('have.length', 1);
     cy.mount(<BBSkeleton lines={3} />);
     cy.get('[data-skeleton-shape]').should('have.length', 3);
+  });
+
+  it('lines that is not a positive number (NaN, 0, negative) draws one line', () => {
+    for (const lines of [NaN, 0, -3]) {
+      cy.mount(<BBSkeleton lines={lines} />);
+      cy.get('[data-skeleton-shape]').should('have.length', 1);
+    }
+  });
+
+  it('an explicit width wins over the 60% rule on the last line', () => {
+    cy.mount(<BBSkeleton lines={2} width="10rem" />);
+    cy.get('[data-skeleton-shape]').eq(0).should('have.attr', 'style').and('include', 'width: 10rem');
+    cy.get('[data-skeleton-shape]').eq(1).should('have.attr', 'style').and('include', 'width: 10rem').and('not.include', '60%');
   });
 
   it('makes the last of several lines 60% wide and the others full width', () => {

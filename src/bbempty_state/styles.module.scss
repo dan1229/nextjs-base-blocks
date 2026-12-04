@@ -25,3 +25,8 @@
 .title {
   margin: 0;
 }
+
+// wraps the action so a link's click can be heard; it takes no box of its own
+.action {
+  display: contents;
+}

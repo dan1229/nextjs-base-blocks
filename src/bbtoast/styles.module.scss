@@ -29,6 +29,13 @@ $toast-text-color: var(--toast-text-color, var(--text-color-default, #000000));
   color: $toast-text-color;
 }
 
+// a node message sits in a div, which BBText cannot render: it takes BBText's body look
+.message {
+  font-family: var(--font-family-main, 'Helvetica'), Helvetica, Arial, sans-serif;
+  font-size: var(--text-size-m, 1rem);
+  font-weight: 300;
+}
+
 .icon {
   display: flex;
   flex: none;
@@ -54,11 +61,18 @@ $toast-text-color: var(--toast-text-color, var(--text-color-default, #000000));
   svg {
     color: $toast-text-color;
   }
+
+  // hover and keyboard focus: a tint of the text colour, so it shows on a light and a dark card
+  // (the ring itself comes from BBButton's focus-visible rule)
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background-color: color-mix(in srgb, $toast-text-color 12%, transparent) !important;
+  }
 }
 
 /*
   * COLOR
-  * the left edge carries the variant; the icon and the words carry it too, so colour alone says nothing
+  * the left edge carries the variant; only the edge is coloured; the icon shape and the role differ per variant too
   */
 .color_success {
   border-left-color: var(--success-color, #{tokens.$success});

@@ -257,9 +257,28 @@ for (const [name, fg, bg] of [
 const empty = rules(compileModule('src/bbempty_state/styles.module.scss'));
 check('the empty state icon takes the body text colour', colorOf(empty, '.icon') === 'var(--text-color-default, #000000)', colorOf(empty, '.icon'));
 // the skeleton paints no words (its label is hidden text and its shapes are aria-hidden, so there is no text pair);
-// its grey is a tint of the text colour over the page
+// its shape is 12% of the text colour over whatever is behind it (a tint of the text colour, not a fixed black)
 const skeleton = rules(compileModule('src/bbskeleton/styles.module.scss'));
 check('the skeleton label is hidden, not coloured', colorOf(skeleton, '.hidden_label') === null);
+const skeletonColor = declared(skeleton.find((x) => x.selectors.includes('.shape')).body, 'background-color');
+check('the skeleton shape is 12% of the text colour, so it follows the theme',
+  skeletonColor === 'var(--skeleton-color, color-mix(in srgb, var(--text-color-default, #000000) 12%, transparent))', skeletonColor);
+// The shape is decorative, so it needs to be visibly different from its surface, not 3:1 (the library's
+// non-text bar, the focus ring's, would need a heavy block). 🤖 proposed by Claude, 2026-12-04: a ratio of at least 1.2
+// between the shape and the surface under it. Measured for the library defaults and the template's light and dark pages and cards.
+const SKELETON_MIN = 1.2;
+const mix = (fg, bg, a) => fg.map((c, i) => c * a + bg[i] * (1 - a));
+for (const [name, text, surface] of [
+  ['the library defaults (#000000 text on #ffffff)', '#000000', '#ffffff'],
+  ['the template, light page (rgb(24, 24, 24) on #ffffff)', 'rgb(24, 24, 24)', '#ffffff'],
+  ['the template, light card (rgb(24, 24, 24) on rgb(250, 250, 250))', 'rgb(24, 24, 24)', 'rgb(250, 250, 250)'],
+  ['the template, dark page (#ffffff on rgb(25, 25, 25))', '#ffffff', 'rgb(25, 25, 25)'],
+  ['the template, dark card (#ffffff on rgb(50, 50, 50))', '#ffffff', 'rgb(50, 50, 50)']
+]) {
+  const [t, s] = [text, surface].map((c) => (c.startsWith('#') ? hex(c) : parse(c)));
+  const r = ratio(mix(t, s, 0.12), s);
+  check(`the skeleton shape differs from the surface by at least ${SKELETON_MIN}, ${name}`, r >= SKELETON_MIN, r.toFixed(2));
+}
 
 // the README lists every one of these tokens
 const readmeText = fs.readFileSync(path.join(root, 'README.md'), 'utf8');

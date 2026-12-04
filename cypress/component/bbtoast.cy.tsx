@@ -12,6 +12,30 @@ describe('BBToast Component', () => {
     cy.get('[data-cy="node"]').should('contain.text', 'bold');
   });
 
+  it('puts a string message in a paragraph and a node message in a div, so block content never sits inside a <p>', () => {
+    cy.mount(<BBToast message="plain" />);
+    cy.contains('plain').should('match', 'p');
+    cy.mount(
+      <BBToast
+        message={
+          <div data-cy="blk">
+            <ul>
+              <li>one</li>
+            </ul>
+          </div>
+        }
+      />
+    );
+    cy.get('[data-cy="blk"]').parent().should('match', 'div').and('not.match', 'p');
+    cy.get('[role="status"] p').should('not.exist');
+  });
+
+  it('gives the close button a hover and a keyboard-focus tint from the toast text colour (stylesheet)', () => {
+    cy.readFile('src/bbtoast/styles.module.scss').then((scss: string) => {
+      expect(scss).to.match(/&:hover:not\(:disabled\),\s*&:focus-visible \{\s*background-color: color-mix\(in srgb, \$toast-text-color/);
+    });
+  });
+
   it('shows the title above the message', () => {
     cy.mount(<BBToast title="T" message="M" />);
     cy.get('[role="status"] p').should('have.length', 2).first().should('have.text', 'T');
@@ -83,7 +107,7 @@ describe('BBToast Component', () => {
     cy.get('[role="status"]').should('have.class', 'mine');
   });
 
-  it('keeps its stylesheet on the scale and stops motion for reduced-motion visitors', () => {
+  it('keeps its stylesheet on the scale (it has no motion today; the reduced-motion guard is there for one added later)', () => {
     cy.readFile('src/bbtoast/styles.module.scss').then((scss: string) => {
       expect(scss).to.include('@include tokens.reduce-motion;');
       expect(scss).to.include('tokens.shadow(m)');

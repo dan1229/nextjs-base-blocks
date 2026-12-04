@@ -16,9 +16,12 @@ const classHelper = createClassHelper(styles, {
  * BBTOAST
  * A short message that appears over the page and goes away. BBToast only
  * draws it; a toast library or your own state decides when it shows.
+ * Marked up as role="alert" for danger and warning and role="status" for
+ * info and success. A string message is a paragraph; any other node sits in a
+ * div, so block content is valid inside it.
  *
  * PROPS
- * @param {React.ReactNode} message - The message
+ * @param {React.ReactNode} message - The message (a string, or a node that may hold block elements)
  * @param {TBBAlertVariant=} variant - success, warning, danger or info (default)
  * @param {string=} title - A bold line above the message
  * @param {() => void=} onDismiss - Shows a close button that calls this
@@ -62,7 +65,7 @@ export default function BBToast(Props: IPropsBBToast): React.ReactElement {
         {title && (
           <BBText bold>{title}</BBText>
         )}
-        <BBText>{message}</BBText>
+        {typeof message === 'string' ? <BBText>{message}</BBText> : <div className={styles.message}>{message}</div>}
       </div>
       {onDismiss && (
         <BBButton

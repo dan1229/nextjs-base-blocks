@@ -237,7 +237,7 @@ html,
   // bb divider
   --divider-color-default: rgb(221, 221, 221);
   // bb skeleton
-  --skeleton-color: rgba(0, 0, 0, 0.08); // the grey of a shape; set a lighter tint in your dark theme block
+  --skeleton-color: color-mix(in srgb, var(--text-color-default, #000000) 12%, transparent); // the colour of a shape; unset, 12% of the body text colour, so it shows on light and dark surfaces. Set your own to override
   --skeleton-highlight-color: rgba(255, 255, 255, 0.4); // the band that sweeps across a shape (it stops under reduced motion)
   // bb toast
   --toast-background-color: var(--card-background-default-color, #ffffff); // the toast's background; follows the card, so the dark theme block already sets it
@@ -333,19 +333,19 @@ html,
   --mobile-text-size-xxl: 2rem;
   --mobile-text-size-xxxl: 2.5rem;
   // one scale (see "One scale" below for what reads each)
-  --bb-space-xxs: 0.25rem; // spacing steps: BBButton, BBCard, BBCode, BBCollapsible, BBNavbar, BBNavbarItem, BBTable, BBText and the form fields
-  --bb-space-xs: 0.5rem; // BBAlert, BBButton, BBCard, BBCode, BBLoadingSpinner, BBModal, BBNavbar, BBNavbarItem, BBQuote, BBTable, BBText, BBTooltip, the form fields and the responsive mixins
-  --bb-space-s: 0.75rem; // BBAlert, BBButton, BBCard, BBNavbar, BBTable, BBText
-  --bb-space-m: 1rem; // BBCard, BBCode, BBModal, BBNavbar, BBQuote, BBTable, BBText, BBTooltip, BBFieldSelectMultiple and the responsive mixins
+  --bb-space-xxs: 0.25rem; // spacing steps: BBButton, BBCard, BBCode, BBCollapsible, BBNavbar, BBNavbarItem, BBTable, BBText, BBToast and the form fields
+  --bb-space-xs: 0.5rem; // BBAlert, BBButton, BBCard, BBCode, BBLoadingSpinner, BBModal, BBNavbar, BBNavbarItem, BBQuote, BBSkeleton, BBTable, BBText, BBTooltip, the form fields and the responsive mixins
+  --bb-space-s: 0.75rem; // BBAlert, BBButton, BBCard, BBEmptyState, BBNavbar, BBTable, BBText, BBToast
+  --bb-space-m: 1rem; // BBCard, BBCode, BBEmptyState, BBModal, BBNavbar, BBQuote, BBTable, BBText, BBTooltip, BBFieldSelectMultiple and the responsive mixins
   --bb-space-l: 1.5rem; // BBModal
-  --bb-space-xl: 2rem; // BBModal and the responsive mixins
+  --bb-space-xl: 2rem; // BBEmptyState, BBModal and the responsive mixins
   --bb-space-xxl: 3rem; // BBTable, the form fields and the responsive mixins
-  --bb-radius-s: 0.25rem; // corner steps: BBAlert, BBCode's inline code, the form fields, and BBButton's corner unless --button-border-radius is set
-  --bb-radius-m: 0.5rem; // BBCard and BBTable's corner (unless --card-border-radius is set), BBCode's code block, BBNavbar's brand box, BBNavbarItem's corner (unless --navbar-item-border-radius is set) and BBTooltip's corner (unless --tooltip-border-radius is set)
+  --bb-radius-s: 0.25rem; // corner steps: BBAlert, BBCode's inline code, BBSkeleton's text lines, the form fields, and BBButton's corner unless --button-border-radius is set
+  --bb-radius-m: 0.5rem; // BBToast's corner, BBSkeleton's block, BBCard and BBTable's corner (unless --card-border-radius is set), BBCode's code block, BBNavbar's brand box, BBNavbarItem's corner (unless --navbar-item-border-radius is set) and BBTooltip's corner (unless --tooltip-border-radius is set)
   --bb-radius-l: 1rem; // BBButton's helper bubble, BBNavbar's mobile menu button and (unless --navbar-item-border-radius is set) the corner of its mobile menu
-  --bb-radius-full: 9999px; // BBButton's helper text question mark; for your own pills and circles
+  --bb-radius-full: 9999px; // BBSkeleton's circle, BBButton's helper text question mark; for your own pills and circles
   --bb-shadow-s: 0 1px 2px rgba(0, 0, 0, 0.08); // shadow steps: the low elevation of BBAlert, BBButton and BBCard (and BBCard's default). A part's own shadow variable (--card-elevation-*, --tooltip-box-shadow, --button-hover-shadow ...) still wins
-  --bb-shadow-m: 0 4px 12px rgba(0, 0, 0, 0.12); // the medium elevation of BBAlert, BBButton and BBCard, the hover shadow of BBButton and BBCard, BBTooltip, BBNavbar's low elevation, and the dropdowns of BBNavbar and BBNavbarItem and its mobile menu
+  --bb-shadow-m: 0 4px 12px rgba(0, 0, 0, 0.12); // the medium elevation of BBAlert, BBButton and BBCard, BBToast's shadow, the hover shadow of BBButton and BBCard, BBTooltip, BBNavbar's low elevation, and the dropdowns of BBNavbar and BBNavbarItem and its mobile menu
   --bb-shadow-l: 0 12px 32px rgba(0, 0, 0, 0.16); // the high elevation of BBAlert, BBButton, BBCard and BBNavbar, and the hover shadow of a medium or high BBButton and BBCard
   --bb-motion-fast: 120ms; // BBTable and BBLoadingSpinner's fade
   --bb-motion-base: 200ms; // BBButton, BBModal, BBTable, BBNavbar (its menu and, unless --navbar-transition is set, its bar and brand) and BBTooltip
@@ -378,8 +378,8 @@ What that means in practice:
 - A step reads as `var(--bb-space-m, 1rem)`. Every spacing, corner, shadow and transition value in a part is a step, so setting a step changes every part that reads it. The names carry a `--bb-` prefix so they cannot collide with your own `--space-xs` or `--motion-fast`.
 - A part's own variable still wins over the step it falls back to: `--button-border-radius`, `--button-base-padding`, `--card-border-radius`, `--card-elevation-*`, `--navbar-item-border-radius`, `--navbar-transition`, `--tooltip-*` and a Sass `!default` such as the form fields' `$input-border-radius`. A project that already sets one sees no change from the scale.
 - Five things stay a fixed number on purpose, written once in `_tokens.scss` (`fixed()`): a 2px or 3px offset (a corner's growth inside `calc()` and the table's halo ring), margins in `em` that follow the font size, BBSkeleton's 1.2s shimmer, and the navbar's five-ring rainbow shadow. Each is no step: setting a step never changes them. `0`, a `50%` circle and the loading spinner's turn are plain too.
-- The loading spinner's turn keeps going when the visitor asks for less motion: it is the only sign that something is loading. Transitions in BBButton, BBModal's close button, BBTable, BBNavbar, BBTooltip, BBToast and BBSkeleton's shimmer stop; BBLoadingSpinner's fade does not.
-- BBToast has no slide or fade of its own, so a toast appears at once; where it sits and for how long is your toast library's job. BBSkeleton's shapes stay grey when the shimmer stops.
+- The loading spinner's turn keeps going when the visitor asks for less motion: it is the only sign that something is loading. Transitions in BBButton, BBModal's close button, BBTable, BBNavbar, BBTooltip, BBToast (it has none today; the guard is there for any added later) and BBSkeleton's shimmer stop; BBLoadingSpinner's fade does not. BBEmptyState has no motion of its own.
+- BBToast has no slide or fade of its own, so a toast appears at once; where it sits and for how long is your toast library's job. BBSkeleton's shapes keep their colour when the shimmer stops. A BBSkeleton with a label is its own status region (role="status"), so on a page with several, label one and give the rest `label=""`; whether a reader speaks a region that mounts with its text depends on the reader.
 - The focus outline replaces the browser's own where a part used to hide it (the form fields' text inputs and BBTable's filter box) and is added to BBLink, BBButton and BBModal's close button. BBTable's row checkboxes and page buttons and the form fields' password toggle now show it too, instead of an outline fixed at 2px. It shows on `:focus-visible`: a keyboard user sees it, a mouse click on a button or link does not, but a text input shows it on a click as well, because browsers treat a text field as focus-visible however it was focused.
 - Upgrading from 2.9.0 with nothing set, a few values move to the nearest step (a tie goes to the larger one):
   - Shadows: every elevation of BBAlert, BBButton, BBCard and BBNavbar, BBCard's and BBButton's hover shadow, the navbar dropdowns and mobile menu and BBTooltip now use the three scale shadows, so they look softer and simpler (most were two layers). Three steps cover four elevations, so BBCard's default and low elevations are now the same shadow. The dropdowns and the mobile menu, a dark 2px halo before, take the medium step. A medium or high BBButton or BBCard lifts to the next step on hover instead of going flatter.

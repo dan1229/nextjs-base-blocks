@@ -13,8 +13,8 @@ import styles from './styles.module.scss';
  * @param {string} title - The heading
  * @param {string=} description - A line under the heading
  * @param {React.ReactNode=} icon - Shown above the heading, hidden from screen readers
- * @param {{ text: string; onClick?: () => void; href?: string }=} action - One button; with href it is a link
- * @param {1 | 2 | 3 | 4 | 5 | 6=} headingLevel - The heading's level, so it fits the page's outline (default 2)
+ * @param {{ text: string; onClick?: () => void; href?: string }=} action - One button; with href it is a link. With both, it is a link and onClick is also called on click (the link still navigates)
+ * @param {1 | 2 | 3 | 4 | 5 | 6=} headingLevel - The heading's level, so it fits the page's outline (default 2; a value outside 1 to 6 renders 2)
  * @param {string=} className - Extra class for the container
  */
 export interface IPropsBBEmptyState {
@@ -33,7 +33,8 @@ export default function BBEmptyState(Props: IPropsBBEmptyState): React.ReactElem
   const { title, description, icon, action, headingLevel = 2, className } = Props;
 
   // BBText has no heading option and its default <p> cannot sit inside a heading
-  const Heading = `h${headingLevel}` as 'h2';
+  const level = Number.isInteger(headingLevel) && headingLevel >= 1 && headingLevel <= 6 ? headingLevel : 2;
+  const Heading = `h${level}` as 'h2';
 
   /**
    * RENDER
@@ -51,7 +52,12 @@ export default function BBEmptyState(Props: IPropsBBEmptyState): React.ReactElem
         </BBText>
       </Heading>
       {description && <BBText>{description}</BBText>}
-      {action && <BBButton text={action.text} onClick={action.onClick} href={action.href} />}
+      {action && (
+        // with an href the button is a link and BBButton ignores onClick (and warns), so the click is caught here as it bubbles up from the link
+        <span className={styles.action} onClick={action.href ? action.onClick : undefined}>
+          <BBButton text={action.text} href={action.href} onClick={action.href ? undefined : action.onClick} />
+        </span>
+      )}
     </div>
   );
 }

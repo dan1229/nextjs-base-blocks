@@ -1,7 +1,8 @@
 @use '../styles/tokens' as tokens;
 
-// --skeleton-color: the grey of a shape. --skeleton-highlight-color: the band that sweeps across it.
-$skeleton-color: var(--skeleton-color, rgba(0, 0, 0, 0.08));
+// --skeleton-color: the colour of a shape. Unset, 12% of the body text colour over whatever is behind it, so it
+// shows on a light and on a dark surface. --skeleton-highlight-color: the band that sweeps across it.
+$skeleton-color: var(--skeleton-color, color-mix(in srgb, var(--text-color-default, #000000) 12%, transparent));
 $skeleton-highlight-color: var(--skeleton-highlight-color, rgba(255, 255, 255, 0.4));
 
 @keyframes shimmer {
