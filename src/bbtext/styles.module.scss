@@ -117,7 +117,7 @@ $text-size-xxxl: var(--text-size-xxxl, 3.2rem);
 
 .primary.hover {
   &:hover {
-    color: var(--primary-dark-color, #89130f);
+    color: var(--text-color-primary-hover, var(--primary-dark-color, #89130f));
   }
 }
 
@@ -150,7 +150,7 @@ $text-size-xxxl: var(--text-size-xxxl, 3.2rem);
 
 .secondary.hover {
   &:hover {
-    color: var(--secondary-dark-color, #0f1a89);
+    color: var(--text-color-secondary-hover, var(--secondary-dark-color, #0f1a89));
   }
 }
 
@@ -183,7 +183,7 @@ $text-size-xxxl: var(--text-size-xxxl, 3.2rem);
 
 .accent.hover {
   &:hover {
-    color: var(--accent-dark-color, #b89e00);
+    color: var(--text-color-accent-hover, var(--accent-dark-color, #b89e00));
   }
 }
 

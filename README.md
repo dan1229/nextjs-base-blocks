@@ -206,6 +206,15 @@ html,
   --button-info-text-color: #fff; // Text on the filled info button at rest and when focused or pressed. Unset: white at rest, --grey-light when focused or pressed (as on 2.9.0).
   --button-info-hover-text-color: #fff; // Text on the info button hovered. Unset, it follows --button-info-text-color.
   --button-inverse-background-color: #fff; // Fill of the inverse-* buttons. Unset, white; set it so they sit on a dark card.
+  --button-inverse-primary-text-color: var(--text-color-primary); // Text on the inverse-primary button. Unset, it follows --text-color-primary.
+  --button-inverse-secondary-text-color: var(--text-color-secondary); // As --button-inverse-primary-text-color, for the inverse-secondary button.
+  --button-inverse-accent-text-color: var(--text-color-accent); // As --button-inverse-primary-text-color, for the inverse-accent button.
+  --button-inverse-primary-hover-text-color: var(--primary-dark-color); // Text on the inverse-primary button hovered. Unset, it follows --primary-dark-color.
+  --button-inverse-secondary-hover-text-color: var(--secondary-dark-color); // As --button-inverse-primary-hover-text-color, for the inverse-secondary button.
+  --button-inverse-accent-hover-text-color: var(--accent-dark-color); // As --button-inverse-primary-hover-text-color, for the inverse-accent button.
+  --button-inverse-primary-focus-text-color: var(--button-inverse-primary-text-color); // Text on the inverse-primary button when focused or pressed. Unset, it follows --button-inverse-primary-text-color.
+  --button-inverse-secondary-focus-text-color: var(--button-inverse-secondary-text-color); // As --button-inverse-primary-focus-text-color, for the inverse-secondary button.
+  --button-inverse-accent-focus-text-color: var(--button-inverse-accent-text-color); // As --button-inverse-primary-focus-text-color, for the inverse-accent button.
   // bb card
   --card-background-default-color: rgb(250, 250, 250);
   --card-border-default-color: rgb(230, 230, 230);
@@ -235,6 +244,7 @@ html,
   --navbar-brand-border-radius: 0.5rem;
   --navbar-brand-bg-color-hover: color-mix(in srgb, var(--navbar-background-color), #fff 10%); // transparent for no hover box
   --navbar-brand-transform-hover: translateY(-1px); // none for a logo that stays put
+  --navbar-title-color: var(--text-color-primary); // the title with colorTitle unset (default: --text-color-primary)
   // responsive vertical navbar widths for different screen sizes
   --navbar-vertical-width-xs: 5rem;
   --navbar-vertical-width-sm: 6rem;
@@ -289,6 +299,9 @@ html,
   --text-color-primary: var(--primary-color); // Text in the brand colour. Read by BBText with color primary and by the inverse-primary button label. BBLink is BBText (default color secondary), so it reads --text-color-secondary. A plain <a>, the navbar items and anything reading --primary-color directly do not read it. Unset, it is the brand colour itself; set it to a shade that reads on your background, and set it again in your dark theme block (a light-theme value stays in dark mode).
   --text-color-secondary: var(--secondary-color); // as --text-color-primary, for BBText color secondary (and BBLink) and the inverse-secondary button label
   --text-color-accent: var(--accent-color); // as --text-color-primary, for BBText color accent and the inverse-accent button label
+  --text-color-primary-hover: var(--primary-dark-color); // BBText with color primary and hover, hovered. Unset, it is --primary-dark-color.
+  --text-color-secondary-hover: var(--secondary-dark-color); // as --text-color-primary-hover, for BBText color secondary
+  --text-color-accent-hover: var(--accent-dark-color); // as --text-color-primary-hover, for BBText color accent
   --text-color-grey-light: var(--grey-lightest); // BBText with color grey_light. Unset, it is --grey-lightest; set it to a shade that reads on your background.
   --text-size-xs: 0.5rem;
   --text-size-s: 0.75rem;

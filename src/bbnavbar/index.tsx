@@ -71,7 +71,7 @@ export default function BBNavbar(props: IPropsBBNavbar & Omit<IPropsBBBase, 'onC
     children,
     mainContent,
     title,
-    colorTitle = 'primary',
+    colorTitle,
     imageSrc,
     imageAlt = '',
     elevation = 'low',
@@ -126,7 +126,13 @@ export default function BBNavbar(props: IPropsBBNavbar & Omit<IPropsBBBase, 'onC
             <div className={classNames(styles.brand, brandHorizontal ? styles.brandHorizontal : styles.brandVertical)}>
               {!!imageSrc && <Image src={imageSrc} alt={imageAlt} height={imageHeight} width={imageWidth} />}
               {!!title && title.length && (
-                <BBText className={styles.textTitle} color={colorTitle} size={textSizeTitle} bold={boldTitle} asSpan>
+                <BBText
+                  className={classNames(styles.textTitle, !colorTitle && styles.textTitleDefault)}
+                  color={colorTitle ?? 'primary'}
+                  size={textSizeTitle}
+                  bold={boldTitle}
+                  asSpan
+                >
                   {title}
                 </BBText>
               )}

@@ -94,7 +94,7 @@ export default function BBButton(Props: IPropsBBButton): React.ReactElement {
     className,
     onClick,
     transparent = false,
-    colorText = 'white',
+    colorText,
     href,
     openInNewTab = false,
     helperTextOnHover,
@@ -189,8 +189,8 @@ export default function BBButton(Props: IPropsBBButton): React.ReactElement {
         already blockified the child.
       */}
       {!!text && (
-        <span className={classNames(styles.container_text)}>
-          <BBText asSpan color={colorText} size={getButtonSize()}>
+        <span className={classNames(styles.container_text, !colorText && styles.container_text_variant)}>
+          <BBText asSpan color={colorText ?? 'white'} size={getButtonSize()}>
             {text}
           </BBText>
         </span>

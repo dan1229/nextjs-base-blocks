@@ -58,6 +58,17 @@ $warning-dark-color: var(--warning-dark-color, #{tokens.$warning-dark});
 
 // Fill of the inverse-* buttons. Unset, white (as on 2.9.0); set it so they sit on a dark card.
 $inverse-background-color: var(--button-inverse-background-color, #{$white});
+// Text on the inverse primary, secondary and accent buttons: at rest, hovered, then focused or
+// pressed. Unset, the brand text colour, its dark shade, then the resting text.
+$inverse-primary-text-color: var(--button-inverse-primary-text-color, var(--text-color-primary, #{$primary-color}));
+$inverse-primary-hover-text-color: var(--button-inverse-primary-hover-text-color, #{$primary-dark-color});
+$inverse-primary-focus-text-color: var(--button-inverse-primary-focus-text-color, #{$inverse-primary-text-color});
+$inverse-secondary-text-color: var(--button-inverse-secondary-text-color, var(--text-color-secondary, #{$secondary-color}));
+$inverse-secondary-hover-text-color: var(--button-inverse-secondary-hover-text-color, #{$secondary-dark-color});
+$inverse-secondary-focus-text-color: var(--button-inverse-secondary-focus-text-color, #{$inverse-secondary-text-color});
+$inverse-accent-text-color: var(--button-inverse-accent-text-color, var(--text-color-accent, #{$accent-color}));
+$inverse-accent-hover-text-color: var(--button-inverse-accent-hover-text-color, #{$accent-dark-color});
+$inverse-accent-focus-text-color: var(--button-inverse-accent-focus-text-color, #{$inverse-accent-text-color});
 
 $button-base-padding: var(--button-base-padding, #{tokens.space(s)});
 // the hover lift and shadow; `none` turns either off, and the shadow replaces an elevated button's own while hovered
@@ -300,6 +311,11 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   border: 1px solid $secondary-color;
   color: $secondary-text-color;
 
+  // the label takes the button's text colour when the caller leaves it unset
+  .container_text_variant * {
+    color: $secondary-text-color;
+  }
+
   &:hover {
     color: $secondary-text-color;
     background-color: $secondary-light-color;
@@ -332,6 +348,11 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   background-color: $accent-color;
   border: 1px solid $accent-color;
   color: $accent-text-color;
+
+  // the label takes the button's text colour when the caller leaves it unset
+  .container_text_variant * {
+    color: $accent-text-color;
+  }
 
   &:hover {
     color: $accent-text-color;
@@ -366,6 +387,11 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   border: 1px solid $danger-color;
   color: $danger-text-color;
 
+  // the label takes the button's text colour when the caller leaves it unset
+  .container_text_variant * {
+    color: $danger-text-color;
+  }
+
   &:hover {
     color: $danger-hover-text-color;
     background-color: $danger-light-color;
@@ -398,6 +424,11 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   background-color: $success-color;
   border: 1px solid $success-color;
   color: $success-text-color;
+
+  // the label takes the button's text colour when the caller leaves it unset
+  .container_text_variant * {
+    color: $success-text-color;
+  }
 
   &:hover {
     color: $success-hover-text-color;
@@ -432,6 +463,11 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   border: 1px solid $warning-color;
   color: $warning-text-color;
 
+  // the label takes the button's text colour when the caller leaves it unset
+  .container_text_variant * {
+    color: $warning-text-color;
+  }
+
   &:hover {
     color: $warning-hover-text-color;
     background-color: $warning-light-color;
@@ -465,6 +501,11 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   border: 1px solid $info-color;
   color: $info-text-color;
 
+  // the label takes the button's text colour when the caller leaves it unset
+  .container_text_variant * {
+    color: $info-text-color;
+  }
+
   &:hover {
     color: $info-hover-text-color;
     background-color: $info-light-color;
@@ -497,6 +538,11 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   background-color: $black;
   border: 1px solid $black;
   color: $white;
+
+  // the label takes the button's text colour when the caller leaves it unset
+  .container_text_variant * {
+    color: $white;
+  }
 
   &:hover {
     color: $grey-dark;
@@ -597,7 +643,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   border: 2px solid $primary-color;
 
   * {
-    color: var(--text-color-primary, $primary-color);
+    color: $inverse-primary-text-color;
   }
 
   &:hover {
@@ -605,18 +651,26 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
     border: 2px solid $primary-dark-color;
 
     * {
-      color: $primary-dark-color;
+      color: $inverse-primary-hover-text-color;
     }
   }
 
   &:focus {
     background-color: $primary-dark-color;
     border: 2px solid $primary-dark-color;
+
+    * {
+      color: $inverse-primary-focus-text-color;
+    }
   }
 
   &:active {
     background-color: $primary-dark-color;
     border: 2px solid $primary-dark-color;
+
+    * {
+      color: $inverse-primary-focus-text-color;
+    }
   }
 }
 
@@ -626,7 +680,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   border: 2px solid $secondary-color;
 
   * {
-    color: var(--text-color-secondary, $secondary-color);
+    color: $inverse-secondary-text-color;
   }
 
   &:hover {
@@ -634,18 +688,26 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
     border: 2px solid $secondary-dark-color;
 
     * {
-      color: $secondary-dark-color;
+      color: $inverse-secondary-hover-text-color;
     }
   }
 
   &:focus {
     background-color: $secondary-dark-color;
     border: 2px solid $secondary-dark-color;
+
+    * {
+      color: $inverse-secondary-focus-text-color;
+    }
   }
 
   &:active {
     background-color: $secondary-dark-color;
     border: 2px solid $secondary-dark-color;
+
+    * {
+      color: $inverse-secondary-focus-text-color;
+    }
   }
 }
 
@@ -655,7 +717,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   border: 2px solid $accent-color;
 
   * {
-    color: var(--text-color-accent, $accent-color);
+    color: $inverse-accent-text-color;
   }
 
   &:hover {
@@ -663,18 +725,26 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
     border: 2px solid $accent-dark-color;
 
     * {
-      color: $accent-dark-color;
+      color: $inverse-accent-hover-text-color;
     }
   }
 
   &:focus {
     background-color: $accent-dark-color;
     border: 2px solid $accent-dark-color;
+
+    * {
+      color: $inverse-accent-focus-text-color;
+    }
   }
 
   &:active {
     background-color: $accent-dark-color;
     border: 2px solid $accent-dark-color;
+
+    * {
+      color: $inverse-accent-focus-text-color;
+    }
   }
 }
 

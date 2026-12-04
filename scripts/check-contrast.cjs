@@ -135,6 +135,92 @@ check('an empty background list stops the build with a plain message', m !== nul
 m = fails('contrast.readable-shade(var(--p), (#ffffff,))');
 check('a var() stops the build', m !== null && m.includes('var(--p)'), m);
 
+// The parts paint the readable colours. Each stylesheet is compiled the way a project builds it
+// (mixins injected, as in next.config.js) and read rule by rule, so what is checked is the rule a
+// browser gets. The component tests cannot see this: they stub every stylesheet.
+const fs = require('fs');
+function compileModule (rel) {
+  const f = path.join(root, rel);
+  return sass.compileString(`@use "mixins.scss" as *;\n${fs.readFileSync(f, 'utf8')}`, {
+    url: new URL(`file://${f}`), loadPaths: [path.join(root, 'src', 'styles')], logger: sass.Logger.silent
+  }).css;
+}
+// innermost `selector { declarations }` blocks, in source order
+function rules (css) {
+  return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m, i) => ({
+    i, selectors: m[1].split(',').map((x) => x.trim().replace(/\s+/g, ' ')), body: m[2]
+  }));
+}
+const declared = (body, prop) => { const m = new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`).exec(body); return m ? m[1].trim() : null; };
+const colorOf = (list, selector) => { const r = list.filter((x) => x.selectors.includes(selector)).pop(); return r ? declared(r.body, 'color') : null; };
+
+const button = rules(compileModule('src/bbbutton/styles.module.scss'));
+const text = rules(compileModule('src/bbtext/styles.module.scss'));
+const navbar = rules(compileModule('src/bbnavbar/styles.module.scss'));
+
+// Every filled button's label takes the button's own text colour at rest. The label is a BBText with
+// a colour class of its own (white unless the caller picks one), so without a rule on the label a
+// set --button-*-text-color reached the hover and press states and never the resting label.
+// Primary always overrode it; the others do when the caller leaves the label colour unset.
+for (const v of ['primary', 'secondary', 'accent', 'danger', 'success', 'warning', 'info', 'black']) {
+  const rest = colorOf(button, `.${v}`);
+  const label = colorOf(button, v === 'primary' ? `.${v} .container_text *` : `.${v} .container_text_variant *`);
+  check(`the ${v} button's label at rest is its text colour`, rest !== null && label === rest, `${label} vs ${rest}`);
+}
+// the white button's label keeps the caller's colour, as before
+check('the white button has no resting label rule', colorOf(button, '.white .container_text_variant *') === null,
+  colorOf(button, '.white .container_text_variant *'));
+// the states still win over the resting label: same weight, later in the file
+for (const v of ['secondary', 'accent', 'danger', 'success', 'warning', 'info', 'black']) {
+  const at = button.find((x) => x.selectors.includes(`.${v} .container_text_variant *`));
+  const states = [':hover', ':focus', ':active'].map((st) => button.find((x) => x.selectors.includes(`.${v}${st} *`)));
+  check(`the ${v} button's hover, focus and press labels come after the resting one`,
+    at !== undefined && states.every((st) => st !== undefined && st.i > at.i), at && states.map((st) => st && st.i).join(','));
+}
+// the inverse buttons' text: a token of its own (it sits on the inverse fill, white unless set), then
+// the brand text colour, then the brand colour
+for (const [v, was] of [['primary', '#78cdd7'], ['secondary', '#ffc800'], ['accent', '#ff6b6c']]) {
+  check(`the inverse ${v} button's text reads --button-inverse-${v}-text-color first`,
+    colorOf(button, `.inverse_${v} *`) === `var(--button-inverse-${v}-text-color, var(--text-color-${v}, var(--${v}-color, ${was})))`,
+    colorOf(button, `.inverse_${v} *`));
+}
+// hovered, focused and pressed, the inverse buttons' text reads a token of its own first; unset, it is
+// what it was: the dark shade hovered, the resting text focused and pressed
+for (const v of ['primary', 'secondary', 'accent']) {
+  const focus = button.filter((x) => x.selectors.includes(`.inverse_${v}:focus`)).pop();
+  const dark = focus ? declared(focus.body, 'background-color') : null;
+  check(`the hovered inverse ${v} button's text reads --button-inverse-${v}-hover-text-color first`,
+    colorOf(button, `.inverse_${v}:hover *`) === `var(--button-inverse-${v}-hover-text-color, ${dark})`,
+    colorOf(button, `.inverse_${v}:hover *`));
+  const hover = button.find((x) => x.selectors.includes(`.inverse_${v}:hover *`));
+  for (const st of [':focus', ':active']) {
+    const at = button.find((x) => x.selectors.includes(`.inverse_${v}${st} *`));
+    check(`the inverse ${v} button's text ${st.slice(1)} reads --button-inverse-${v}-focus-text-color first, after the hovered one`,
+      colorOf(button, `.inverse_${v}${st} *`) === `var(--button-inverse-${v}-focus-text-color, ${colorOf(button, `.inverse_${v} *`)})` &&
+        at !== undefined && hover !== undefined && at.i > hover.i,
+      colorOf(button, `.inverse_${v}${st} *`));
+  }
+}
+// a hovered link or text in a brand colour: a token of its own, then the dark shade it used before
+for (const v of ['primary', 'secondary', 'accent']) {
+  const was = { primary: '#89130f', secondary: '#0f1a89', accent: '#b89e00' }[v];
+  check(`hovered ${v} text reads --text-color-${v}-hover first`,
+    colorOf(text, `.${v}.hover:hover`) === `var(--text-color-${v}-hover, var(--${v}-dark-color, ${was}))`, colorOf(text, `.${v}.hover:hover`));
+}
+// the navbar title, when the caller leaves its colour unset: --navbar-title-color, then exactly what
+// BBText's primary paints (so a project that sets nothing sees no change)
+check('the navbar title reads --navbar-title-color first, then the primary text colour',
+  colorOf(navbar, '.brand .textTitleDefault') === `var(--navbar-title-color, ${colorOf(text, '.primary')})`,
+  `${colorOf(navbar, '.brand .textTitleDefault')} vs ${colorOf(text, '.primary')}`);
+
+// the README lists every one of these tokens
+const readmeText = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+const documented = ['--navbar-title-color', '--button-inverse-primary-text-color', '--button-inverse-secondary-text-color',
+  '--button-inverse-accent-text-color', '--text-color-primary-hover', '--text-color-secondary-hover', '--text-color-accent-hover',
+  ...['primary', 'secondary', 'accent'].flatMap((v) => [`--button-inverse-${v}-hover-text-color`, `--button-inverse-${v}-focus-text-color`])];
+const undocumented = documented.filter((t) => !readmeText.includes(`${t}:`));
+check('the README documents the title, inverse button and hover text tokens', undocumented.length === 0, undocumented.join(', '));
+
 if (failures > 0) {
   console.error(`${failures} contrast check(s) failed (sass ${sass.info.split('\t')[1]})`);
   process.exit(1);

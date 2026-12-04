@@ -289,6 +289,11 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
   }
 }
 
+// the title when the caller leaves its colour unset: --navbar-title-color, then BBText's primary
+.brand .textTitleDefault {
+  color: var(--navbar-title-color, var(--text-color-primary, var(--primary-color, #78cdd7)));
+}
+
 .brandHorizontal {
   flex-direction: row;
 }
