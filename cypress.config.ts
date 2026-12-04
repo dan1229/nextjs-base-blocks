@@ -137,6 +137,16 @@ export default defineConfig({
       // Enable code coverage for component tests
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       require('@cypress/code-coverage/task')(on, config);
+      // Write each spec's test count where scripts/run-component-tests.cjs reads it:
+      // Cypress exits 0 even when a spec registers 0 tests.
+      on('after:run', (results: any) => {
+        if (!results || !results.runs) return;
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const fs = require('fs');
+        fs.mkdirSync('cypress/results', { recursive: true });
+        const specs = results.runs.map((r: any) => ({ spec: r.spec.relative, tests: r.stats.tests }));
+        fs.writeFileSync('cypress/results/specs.json', JSON.stringify(specs, null, 2));
+      });
       return config;
     },
   },

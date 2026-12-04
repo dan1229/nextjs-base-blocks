@@ -18,6 +18,7 @@ node_modules/
 # cypress
 cypress/screenshots/
 cypress/videos/
+cypress/results/
 
 # coverage
 coverage/
