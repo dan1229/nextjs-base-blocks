@@ -31,7 +31,7 @@ $info-dark-color: var(--info-dark-color, #1976d2);
 $card-background-default-color: var(--card-background-default-color, #ffffff);
 $card-border-default-color: var(--card-border-default-color, #e0e0e0);
 
-$border-radius: var(--card-border-radius, #{tokens.fixed(px-8)});
+$border-radius: var(--card-border-radius, #{tokens.radius(m)});
 $border-thickness: var(--card-border-thickness, 2px);
 $elevation-default: var(
   --card-elevation-default,
@@ -188,7 +188,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
 .tbody {
   .tr {
     border-bottom: 1px solid $card-border-default-color;
-    transition: background-color tokens.motion(fast) ease;
+    transition: background-color tokens.motion(fast) tokens.easing();
     @include tokens.reduce-motion;
 
     &:last-child {
@@ -317,7 +317,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
   padding: tokens.space(m);
   border-bottom: 1px solid $card-border-default-color;
   background-color: $white;
-  transition: background-color tokens.motion(fast) ease;
+  transition: background-color tokens.motion(fast) tokens.easing();
   @include tokens.reduce-motion;
 
   &:last-child {
@@ -405,7 +405,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
     }
 
     .pagination_button {
-      padding: tokens.fixed(rem-0p375) tokens.space(s);
+      padding: tokens.space(xs) tokens.space(s);
       font-size: 0.75rem;
     }
   }
@@ -426,7 +426,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
     }
 
     .pagination_button {
-      padding: tokens.fixed(rem-0p375) tokens.space(s);
+      padding: tokens.space(xs) tokens.space(s);
       font-size: 0.75rem;
     }
   }
@@ -447,7 +447,7 @@ $table-row-selected-bg: var(--table-row-selected-bg, rgba(63, 81, 181, 0.1));
     }
 
     .pagination_button {
-      padding: tokens.fixed(rem-0p375) tokens.space(s);
+      padding: tokens.space(xs) tokens.space(s);
       font-size: 0.75rem;
     }
   }

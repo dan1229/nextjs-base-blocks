@@ -37,12 +37,12 @@ $card-border-default-color: var(--card-border-default-color, #e0e0e0);
 $section-border-color: var(--card-section-border-color, rgba(0, 0, 0, 0.1));
 
 // variables
-$border-radius: var(--card-border-radius, #{tokens.fixed(px-8)});
+$border-radius: var(--card-border-radius, #{tokens.radius(m)});
 $border-thickness: var(--card-border-thickness, 2px);
-$elevation-default: var(--card-elevation-default, #{tokens.fixed(card-elevation-default)});
-$elevation-low: var(--card-elevation-low, #{tokens.fixed(elevation-low)});
-$elevation-med: var(--card-elevation-med, #{tokens.fixed(elevation-medium)});
-$elevation-high: var(--card-elevation-high, #{tokens.fixed(card-elevation-high)});
+$elevation-default: var(--card-elevation-default, #{tokens.shadow(s)});
+$elevation-low: var(--card-elevation-low, #{tokens.shadow(s)});
+$elevation-med: var(--card-elevation-med, #{tokens.shadow(m)});
+$elevation-high: var(--card-elevation-high, #{tokens.shadow(l)});
 
 .base {
   border-radius: calc($border-radius + #{tokens.fixed(px-2)});
@@ -67,7 +67,7 @@ $elevation-high: var(--card-elevation-high, #{tokens.fixed(card-elevation-high)}
   &:hover {
     cursor: pointer;
     transform: translateY(-1%);
-    box-shadow: tokens.fixed(card-hover-shadow);
+    box-shadow: tokens.shadow(m);
   }
 }
 

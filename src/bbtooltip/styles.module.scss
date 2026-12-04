@@ -39,9 +39,9 @@ $warning-dark-color: var(--warning-dark-color, #{tokens.$warning-dark});
 
 // tooltip variables
 $tooltip-padding: var(--tooltip-padding, #{tokens.space(xs)} #{tokens.space(m)});
-$tooltip-border-radius: var(--tooltip-border-radius, #{tokens.fixed(px-8)});
+$tooltip-border-radius: var(--tooltip-border-radius, #{tokens.radius(m)});
 $tooltip-z-index: var(--tooltip-z-index, 9000);
-$tooltip-box-shadow: var(--tooltip-box-shadow, #{tokens.fixed(tooltip-shadow)});
+$tooltip-box-shadow: var(--tooltip-box-shadow, #{tokens.shadow(m)});
 $tooltip-arrow-size: var(--tooltip-arrow-size, 4px);
 $tooltip-transition-duration: tokens.motion(base);
 
@@ -62,7 +62,7 @@ $tooltip-transition-duration: tokens.motion(base);
   box-shadow: $tooltip-box-shadow;
   opacity: 0;
   visibility: hidden;
-  transition: opacity $tooltip-transition-duration ease-in-out, visibility $tooltip-transition-duration ease-in-out;
+  transition: opacity $tooltip-transition-duration tokens.easing(), visibility $tooltip-transition-duration tokens.easing();
   @include tokens.reduce-motion;
   max-width: 300px;
   text-align: center;

@@ -4,7 +4,7 @@ $background-color: var(--navbar-background-color, #dddddd);
 $navbar-item-border-radius: var(--navbar-item-border-radius, #{tokens.radius(l)});
 
 $bg-dark-color: var(--bg-dark-color, #000);
-$container-brand-margin: tokens.fixed(rem-0);
+$container-brand-margin: 0;
 
 // Font family fallback strategy
 // this is intended to go like this:
@@ -31,7 +31,7 @@ $navbar-vertical-width-default: var(--navbar-vertical-width-lg, 10rem);
 
 
 // navbar transition
-$navbar-transition: var(--navbar-transition, all #{tokens.motion(base)} ease-in-out);
+$navbar-transition: var(--navbar-transition, all #{tokens.motion(base)} #{tokens.easing()});
 
 // the horizontal bar's padding and bottom border. The vertical navbar keeps its own padding
 // and draws no bottom border.
@@ -52,11 +52,11 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
 }
 
 .elevation_low {
-  box-shadow: tokens.fixed(navbar-shadow-low);
+  box-shadow: tokens.shadow(m);
 }
 
 .elevation_high {
-  box-shadow: tokens.fixed(navbar-shadow-high);
+  box-shadow: tokens.shadow(l);
 }
 
 .elevation_rainbow {
@@ -76,7 +76,7 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
   display: flex;
   flex-direction: column;
   position: relative; /* Allow content to adjust based on its container */
-  margin-top: tokens.fixed(px-0) !important;
+  margin-top: 0 !important;
 
   &.vertical {
     padding-left: $navbar-vertical-width-default;
@@ -197,20 +197,20 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
   text-align: center;
   width: auto;
   height: 100%;
-  padding: tokens.fixed(rem-0p15);
+  padding: tokens.space(xxs);
 
   // Responsive brand container padding for vertical navbar
   .vertical & {
     @include media-md {
-      padding: tokens.fixed(rem-0p12);
+      padding: tokens.space(xxs);
     }
 
     @include media-sm {
-      padding: tokens.fixed(rem-0p08);
+      padding: tokens.space(xxs);
     }
 
     @include media-xs {
-      padding: tokens.fixed(rem-0p05);
+      padding: tokens.space(xxs);
     }
   }
 }
@@ -223,7 +223,7 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
   width: auto;
   cursor: pointer;
   border-radius: $navbar-brand-border-radius;
-  padding: tokens.fixed(rem-0p15);
+  padding: tokens.space(xxs);
   height: 100%;
   transition: $navbar-transition;
   @include tokens.reduce-motion;
@@ -239,13 +239,13 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
     gap: tokens.space(xxs);
 
     @include media-sm {
-      gap: tokens.fixed(rem-0p1);
-      padding: tokens.fixed(rem-0p1);
+      gap: tokens.space(xxs);
+      padding: tokens.space(xxs);
     }
 
     @include media-xs {
-      gap: tokens.fixed(rem-0p05);
-      padding: tokens.fixed(rem-0p05);
+      gap: tokens.space(xxs);
+      padding: tokens.space(xxs);
     }
 
     // Responsive image sizing for brand logo in vertical navbar
@@ -427,7 +427,7 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
   padding: tokens.space(xxs);
   border: none;
   background-color: transparent;
-  transition: background-color tokens.motion(base) ease-in-out;
+  transition: background-color tokens.motion(base) tokens.easing();
   @include tokens.reduce-motion;
   display: none;
   margin: 0 tokens.space(s);
@@ -481,7 +481,7 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
     min-width: 30vw;
     display: none;
     flex-direction: column;
-    box-shadow: tokens.fixed(navbar-item-shadow);
+    box-shadow: tokens.shadow(s);
     /* need to add small border radius to match the navbar item */
     border-radius: calc($navbar-item-border-radius + #{tokens.fixed(px-2)});
     z-index: 11;
@@ -494,9 +494,9 @@ $navbar-brand-transform-hover: var(--navbar-brand-transform-hover, translateY(-1
      */
     background-color: transparent;
     border: 1px solid $bg-dark-color;
-    padding: tokens.fixed(rem-0);
+    padding: 0;
     gap: 0;
-    animation: slideIn tokens.motion(base) ease-out;
+    animation: slideIn tokens.motion(base) tokens.easing();
     @include tokens.reduce-motion;
   }
 

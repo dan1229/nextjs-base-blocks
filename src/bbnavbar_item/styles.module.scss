@@ -1,6 +1,6 @@
 @use '../styles/tokens' as tokens;
 
-$border-radius: var(--navbar-item-border-radius, #{tokens.fixed(px-8)});
+$border-radius: var(--navbar-item-border-radius, #{tokens.radius(m)});
 $navbar-item-color: var(--navbar-item-background-color, #303030);
 $navbar-item-padding: var(--navbar-item-padding, #{tokens.space(xs)});
 $bg-dark-color: var(--bg-dark-color, #1c1c1c);
@@ -57,7 +57,7 @@ $navbar-item-text-underline-offset-active: var(--navbar-item-text-underline-offs
 
 .navbarItemBase {
   list-style-type: none;
-  margin: 0 tokens.fixed(rem-0p15);
+  margin: 0 tokens.space(xxs);
   border-radius: $border-radius;
   background-color: $navbar-item-color;
   // this is to prevent the text from wrapping to the next line
@@ -205,7 +205,7 @@ $navbar-item-text-underline-offset-active: var(--navbar-item-text-underline-offs
 
 .iconDropdown {
   color: $navbar-item-text-color;
-  margin-right: tokens.fixed(rem-0p2);
+  margin-right: tokens.space(xxs);
 }
 
 /**
@@ -219,10 +219,10 @@ $navbar-item-text-underline-offset-active: var(--navbar-item-text-underline-offs
   min-width: 100%;
   z-index: 11;
 
-  box-shadow: tokens.fixed(navbar-item-shadow);
+  box-shadow: tokens.shadow(s);
 
   li {
-    margin: tokens.fixed(px-0);
+    margin: 0;
   }
 
   .navbarItemBase {

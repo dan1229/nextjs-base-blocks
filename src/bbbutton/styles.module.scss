@@ -59,20 +59,20 @@ $warning-dark-color: var(--warning-dark-color, #{tokens.$warning-dark});
 // Fill of the inverse-* buttons. Unset, white (as on 2.9.0); set it so they sit on a dark card.
 $inverse-background-color: var(--button-inverse-background-color, #{$white});
 
-$button-base-padding: var(--button-base-padding, #{tokens.fixed(rem-0p6)});
+$button-base-padding: var(--button-base-padding, #{tokens.space(s)});
 // the hover lift and shadow; `none` turns either off, and the shadow replaces an elevated button's own while hovered
 $button-hover-transform: var(--button-hover-transform, translateY(-1px));
-$button-hover-shadow: var(--button-hover-shadow, #{tokens.fixed(button-hover-shadow)});
+$button-hover-shadow: var(--button-hover-shadow, #{tokens.shadow(m)});
 
 // base
 .base {
   padding: $button-base-padding;
-  border-radius: var(--button-border-radius, #{tokens.fixed(px-4)});
+  border-radius: var(--button-border-radius, #{tokens.radius(s)});
   transition:
-    background-color tokens.motion(base) ease,
-    border-color tokens.motion(base) ease,
-    box-shadow tokens.motion(base) ease,
-    transform tokens.motion(base) ease;
+    background-color tokens.motion(base) tokens.easing(),
+    border-color tokens.motion(base) tokens.easing(),
+    box-shadow tokens.motion(base) tokens.easing(),
+    transform tokens.motion(base) tokens.easing();
   @include tokens.reduce-motion;
   @include tokens.focus-ring;
 
@@ -178,7 +178,7 @@ $button-hover-shadow: var(--button-hover-shadow, #{tokens.fixed(button-hover-sha
 // Adjusts for when icon and text should be vertically aligned
 .content_vertical .container_icon {
   margin-right: 0;
-  margin-bottom: tokens.fixed(rem-0p4); // Adjust for vertical spacing between icon and text
+  margin-bottom: tokens.space(xs); // Adjust for vertical spacing between icon and text
 }
 
 // helper text
@@ -196,7 +196,7 @@ $button-hover-shadow: var(--button-hover-shadow, #{tokens.fixed(button-hover-sha
   background-color: $white;
   border: 1px solid $grey-light;
   border-radius: tokens.radius(l);
-  padding: tokens.fixed(rem-0p1);
+  padding: tokens.space(xxs);
   display: none; // Initially hide the helper text
 
   * {
@@ -213,8 +213,8 @@ $button-hover-shadow: var(--button-hover-shadow, #{tokens.fixed(button-hover-sha
 
 .helper_text_question_mark {
   background-color: $grey-light;
-  border-radius: tokens.radius(l);
-  padding: tokens.fixed(rem-0p2) tokens.fixed(rem-0p4);
+  border-radius: tokens.radius(full);
+  padding: tokens.space(xxs) tokens.space(xs);
   color: $white !important;
 }
 
@@ -231,15 +231,15 @@ $button-hover-shadow: var(--button-hover-shadow, #{tokens.fixed(button-hover-sha
 }
 
 .elevation_low {
-  box-shadow: tokens.fixed(elevation-low);
+  box-shadow: tokens.shadow(s);
 }
 
 .elevation_medium {
-  box-shadow: tokens.fixed(elevation-medium);
+  box-shadow: tokens.shadow(m);
 }
 
 .elevation_high {
-  box-shadow: tokens.fixed(button-shadow-high);
+  box-shadow: tokens.shadow(l);
 }
 
 /**

@@ -8,18 +8,18 @@ $loader-thickness: var(--loading-thickness, 2px);
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  margin: tokens.fixed(px-8);
+  margin: tokens.space(xs);
 }
 
 // Prevents flash of default values during CSS variable loading
 .loaderHidden {
   opacity: 0;
-  transition: opacity tokens.motion(fast) ease-in-out;
+  transition: opacity tokens.motion(fast) tokens.easing();
 }
 
 .loaderVisible {
   opacity: 1;
-  transition: opacity tokens.motion(fast) ease-in-out;
+  transition: opacity tokens.motion(fast) tokens.easing();
 }
 
 /**

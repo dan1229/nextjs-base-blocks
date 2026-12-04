@@ -60,7 +60,7 @@ $media-screen-width-xxl: 1400px;
   }
 
   @media (min-width: $media-screen-width-lg) {
-    padding: 0 tokens.fixed(rem-4);
+    padding: 0 tokens.space(xxl);
   }
 
   @media (min-width: $media-screen-width-xl) {
@@ -90,7 +90,7 @@ $media-screen-width-xxl: 1400px;
   }
 
   @media (min-width: $media-screen-width-lg) {
-    padding: tokens.fixed(rem-4);
+    padding: tokens.space(xxl);
   }
 }
 

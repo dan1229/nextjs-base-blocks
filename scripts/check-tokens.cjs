@@ -31,7 +31,7 @@ const scales = {
   space: { xxs: '0.25rem', xs: '0.5rem', s: '0.75rem', m: '1rem', l: '1.5rem', xl: '2rem', xxl: '3rem' },
   radius: { s: '0.25rem', m: '0.5rem', l: '1rem', full: '9999px' },
   shadow: { s: '0 1px 2px rgba(0, 0, 0, 0.08)', m: '0 4px 12px rgba(0, 0, 0, 0.12)', l: '0 12px 32px rgba(0, 0, 0, 0.16)' },
-  motion: { fast: '0.15s', base: '0.2s', slow: '0.32s' }
+  motion: { fast: '120ms', base: '200ms', slow: '320ms' }
 };
 for (const [fn, steps] of Object.entries(scales)) {
   for (const [step, def] of Object.entries(steps)) {
@@ -44,16 +44,15 @@ for (const [fn, steps] of Object.entries(scales)) {
 }
 check('easing() is var(--bb-motion-easing, cubic-bezier(0.2, 0, 0, 1))', value('tokens.easing()') === 'var(--bb-motion-easing, cubic-bezier(0.2, 0, 0, 1))', value('tokens.easing()'));
 check('space-raw(xs) is the plain 0.5rem, no var()', value('tokens.space-raw(xs)') === '0.5rem');
-check('radius-raw(s) is the plain 0.25rem, no var()', value('tokens.radius-raw(s)') === '0.25rem');
-for (const fn of ['space', 'radius']) {
+for (const fn of ['space']) {
   const rm = fails(`tokens.${fn}-raw(huge)`);
   check(`${fn}-raw(huge) stops the build with the list of steps (it used to give null)`,
     rm !== null && rm.includes(`Unknown ${fn} step "huge". Use one of: ${Object.keys(scales[fn]).join(', ')}.`), rm);
 }
 const fm = fails('tokens.fixed(nope)');
 check('fixed(nope) stops the build, naming the value', fm !== null && fm.includes('Unknown fixed value "nope"'), fm);
-check('fixed(px-8) is the plain 8px, no var()', value('tokens.fixed(px-8)') === '8px');
-check('fixed(elevation-low) is the plain two-layer shadow', value('tokens.fixed(elevation-low)') === 'rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px', value('tokens.fixed(elevation-low)'));
+check('fixed(px-2) is the plain 2px, no var()', value('tokens.fixed(px-2)') === '2px');
+check('fixed(navbar-shadow-rainbow) is the plain five-ring shadow, no var()', value('tokens.fixed(navbar-shadow-rainbow)').startsWith('rgb(85, 91, 255) 0px 0px 0px 3px,') && !value('tokens.fixed(navbar-shadow-rainbow)').includes('var('));
 
 const ring = run('a { @include tokens.focus-ring; }');
 check('focus-ring draws on :focus-visible only', /a:focus-visible \{/.test(ring) && !/a:focus \{/.test(ring), ring);

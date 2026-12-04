@@ -9,8 +9,8 @@
  */
 
 .code {
-  padding: tokens.fixed(rem-0p1) tokens.fixed(rem-0p4);
-  border-radius: tokens.fixed(px-4);
+  padding: tokens.space(xxs) tokens.space(xs);
+  border-radius: tokens.radius(s);
   background-color: rgba(128, 128, 128, 0.12);
   border: 1px solid rgba(128, 128, 128, 0.25);
   white-space: nowrap;
@@ -19,7 +19,7 @@
 .pre {
   margin: 0;
   padding: tokens.space(m);
-  border-radius: tokens.fixed(px-6);
+  border-radius: tokens.radius(m);
   overflow-x: auto;
   background-color: rgba(128, 128, 128, 0.15);
   border: 1px solid rgba(128, 128, 128, 0.25);
