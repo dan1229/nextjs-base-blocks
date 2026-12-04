@@ -45,7 +45,8 @@ interface IPropsBBButtonIcon {
  * @param {string=} className - Any class name to add
  * @param {(event: React.MouseEvent<HTMLButtonElement>) => void=} onClick - The function to call when the button is clicked
  * @param {boolean=} transparent - Whether the button is transparent
- * @param {TBBTextColor=} colorText - The color of the text. This doesn't really work with 'inverse-*' variants
+ * @param {TBBTextColor=} colorText - The color of the text. This doesn't really work with 'inverse-*' variants.
+ *   Unset, the label is no longer always white: it takes the variant's text colour, e.g. --button-secondary-text-color.
  * @param {string=} href - The href to navigate to
  * @param {boolean=} openInNewTab - Whether to open the link in a new tab
  * @param {string=} helperTextOnHover - The helper text to display on hover

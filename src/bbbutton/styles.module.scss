@@ -19,6 +19,9 @@ $primary-dark-color: var(--primary-dark-color, #{tokens.$primary-dark});
 // Text on the filled primary button. Defaults to white (back-compat); set
 // --button-primary-text-color to a dark value for light/warm primary colors.
 $primary-text-color: var(--button-primary-text-color, #{$white});
+// Hovered, then focused or pressed (each on its own shade of the fill). Unset, the resting text.
+$primary-hover-text-color: var(--button-primary-hover-text-color, #{$primary-text-color});
+$primary-focus-text-color: var(--button-primary-focus-text-color, #{$primary-text-color});
 
 $secondary-color: var(--secondary-color, #{tokens.$secondary});
 $secondary-light-color: var(--secondary-light-color, #{tokens.$secondary-light});
@@ -27,6 +30,12 @@ $secondary-dark-color: var(--secondary-dark-color, #{tokens.$secondary-dark});
 // Text on the filled secondary and accent buttons. Unset, white (as on 2.9.0).
 $secondary-text-color: var(--button-secondary-text-color, #{$white});
 $accent-text-color: var(--button-accent-text-color, #{$white});
+// Hovered, then focused or pressed. Unset, the resting text; focused or pressed with that unset
+// too, --grey-light (as on 2.9.0).
+$secondary-hover-text-color: var(--button-secondary-hover-text-color, #{$secondary-text-color});
+$secondary-focus-text-color: var(--button-secondary-focus-text-color, var(--button-secondary-text-color, #{$grey-light}));
+$accent-hover-text-color: var(--button-accent-hover-text-color, #{$accent-text-color});
+$accent-focus-text-color: var(--button-accent-focus-text-color, var(--button-accent-text-color, #{$grey-light}));
 
 // Text on the filled danger, success, warning and info buttons: at rest, then
 // hovered (the hover label follows the rest one unless set). Unset, white (as
@@ -279,29 +288,29 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   }
 
   &:hover {
-    color: $primary-text-color;
+    color: $primary-hover-text-color;
     background-color: $primary-light-color;
 
     * {
-      color: $primary-text-color;
+      color: $primary-hover-text-color;
     }
   }
 
   &:focus {
-    color: $primary-text-color;
+    color: $primary-focus-text-color;
     background-color: $primary-dark-color;
 
     * {
-      color: $primary-text-color;
+      color: $primary-focus-text-color;
     }
   }
 
   &:active {
-    color: $primary-text-color;
+    color: $primary-focus-text-color;
     background-color: $primary-dark-color;
 
     * {
-      color: $primary-text-color;
+      color: $primary-focus-text-color;
     }
   }
 }
@@ -312,34 +321,34 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   color: $secondary-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
-  .container_text_variant * {
+  :where(.container_text_variant) * {
     color: $secondary-text-color;
   }
 
   &:hover {
-    color: $secondary-text-color;
+    color: $secondary-hover-text-color;
     background-color: $secondary-light-color;
 
     * {
-      color: $secondary-text-color;
+      color: $secondary-hover-text-color;
     }
   }
 
   &:focus {
-    color: var(--button-secondary-text-color, $grey-light);
+    color: $secondary-focus-text-color;
     background-color: $secondary-dark-color;
 
     * {
-      color: var(--button-secondary-text-color, $grey-light);
+      color: $secondary-focus-text-color;
     }
   }
 
   &:active {
-    color: var(--button-secondary-text-color, $grey-light);
+    color: $secondary-focus-text-color;
     background-color: $secondary-dark-color;
 
     * {
-      color: var(--button-secondary-text-color, $grey-light);
+      color: $secondary-focus-text-color;
     }
   }
 }
@@ -350,34 +359,34 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   color: $accent-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
-  .container_text_variant * {
+  :where(.container_text_variant) * {
     color: $accent-text-color;
   }
 
   &:hover {
-    color: $accent-text-color;
+    color: $accent-hover-text-color;
     background-color: $accent-light-color;
 
     * {
-      color: $accent-text-color;
+      color: $accent-hover-text-color;
     }
   }
 
   &:focus {
-    color: var(--button-accent-text-color, $grey-light);
+    color: $accent-focus-text-color;
     background-color: $accent-dark-color;
 
     * {
-      color: var(--button-accent-text-color, $grey-light);
+      color: $accent-focus-text-color;
     }
   }
 
   &:active {
-    color: var(--button-accent-text-color, $grey-light);
+    color: $accent-focus-text-color;
     background-color: $accent-dark-color;
 
     * {
-      color: var(--button-accent-text-color, $grey-light);
+      color: $accent-focus-text-color;
     }
   }
 }
@@ -388,7 +397,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   color: $danger-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
-  .container_text_variant * {
+  :where(.container_text_variant) * {
     color: $danger-text-color;
   }
 
@@ -426,7 +435,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   color: $success-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
-  .container_text_variant * {
+  :where(.container_text_variant) * {
     color: $success-text-color;
   }
 
@@ -464,7 +473,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   color: $warning-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
-  .container_text_variant * {
+  :where(.container_text_variant) * {
     color: $warning-text-color;
   }
 
@@ -502,7 +511,7 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   color: $info-text-color;
 
   // the label takes the button's text colour when the caller leaves it unset
-  .container_text_variant * {
+  :where(.container_text_variant) * {
     color: $info-text-color;
   }
 
@@ -538,11 +547,6 @@ $button-hover-shadow-raised: var(--button-hover-shadow, #{tokens.shadow(l)});
   background-color: $black;
   border: 1px solid $black;
   color: $white;
-
-  // the label takes the button's text colour when the caller leaves it unset
-  .container_text_variant * {
-    color: $white;
-  }
 
   &:hover {
     color: $grey-dark;

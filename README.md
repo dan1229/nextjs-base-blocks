@@ -195,8 +195,14 @@ html,
   --button-hover-transform: translateY(-1px); // none for buttons that stay put under the pointer
   --button-hover-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); // replaces an elevated button's shadow while hovered, so none drops it
   --button-primary-text-color: #fff; // Text/icon color for the filled primary button. Defaults to white; set to a dark value when the primary color is light.
+  --button-primary-hover-text-color: #fff; // Text on the primary button hovered. Unset, it follows --button-primary-text-color.
+  --button-primary-focus-text-color: #fff; // Text on the primary button when focused or pressed. Unset, it follows --button-primary-text-color.
   --button-secondary-text-color: #fff; // Text on the filled secondary button in every state. Unset: white at rest and hovered, --grey-light when focused or pressed (as on 2.9.0).
   --button-accent-text-color: #fff; // As --button-secondary-text-color, for the accent button.
+  --button-secondary-hover-text-color: #fff; // Text on the secondary button hovered. Unset, it follows --button-secondary-text-color.
+  --button-secondary-focus-text-color: #fff; // Text on the secondary button when focused or pressed. Unset, it follows --button-secondary-text-color.
+  --button-accent-hover-text-color: #fff; // As --button-secondary-hover-text-color, for the accent button.
+  --button-accent-focus-text-color: #fff; // As --button-secondary-focus-text-color, for the accent button.
   --button-danger-text-color: #fff; // Text on the filled danger button at rest and when focused or pressed. Unset: white at rest, --grey-light when focused or pressed (as on 2.9.0). White does not read on a light success, warning or info fill, so set a dark value on those.
   --button-danger-hover-text-color: #fff; // Text on the danger button hovered. Unset, it follows --button-danger-text-color.
   --button-success-text-color: #fff; // Text on the filled success button at rest and when focused or pressed. Unset: white at rest, --grey-light when focused or pressed (as on 2.9.0).
@@ -341,10 +347,10 @@ html,
   --bb-focus-ring-offset: 2px; // as --bb-focus-ring-color
   // font family
   // Page router: set these to literal font names, e.g. 'Josefin Sans', 'Montserrat'.
-  // App router: point them at the CSS variable(s) exposed by next/font, e.g. var(--font-lexend).
-  --font-family-main: var(--font-lexend);  // Used for main text
-  --font-family-header: var(--font-lexend);  // Used for larger fonts/headers
-  --font-family-navbar-header: var(--font-lexend);  // Used for navbar headers
+  // App router: point them at a CSS variable naming the font, e.g. var(--font-inter) for @fontsource-variable/inter.
+  --font-family-main: var(--font-inter);  // Used for main text
+  --font-family-header: var(--font-inter);  // Used for larger fonts/headers
+  --font-family-navbar-header: var(--font-inter);  // Used for navbar headers
   --form-input-font-family: var(--font-family-main);  // Font family for all form fields
   --form-label-font-family: var(--font-family-main);  // Font family for all form field labels
 }
