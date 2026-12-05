@@ -386,30 +386,7 @@
 
 
 ### [X.X.X] - TBD
-- **Some values move to the nearest step of one new scale.**
-  - With nothing set, odd paddings, corners, shadows and transition times round to a step (buttons get taller, shadows softer); the README's "Upgrading from 2.9.0" lists them and how to keep an old one.
-- **New `--bb-` settings for spacing, corners, shadows and motion.**
-  - Set `--bb-space-*`, `--bb-radius-*`, `--bb-shadow-*`, `--bb-motion-*` and `--bb-focus-ring-color`, `-width` and `-offset` once in your globals and every part follows; a part's own variable still wins.
-- **`--border-width` sets every part's border width.**
-  - Unset, each part keeps its own; `0` removes borders, and form fields, unchecked checkboxes and radios lose their only edge.
-- **Navbar link focus ring: set `--bb-focus-ring-halo-color` if your page colour is not `--bg-color`.**
-  - The ring is edged in this colour so it shows on the active pill, and the default ring colour falls below 3:1 on coloured surfaces, so set `--bb-focus-ring-color` there too.
-- **A focused navbar link's item is raised so its ring is not covered, using `:has()`.**
-  - In a browser without `:has()` the ring can still be hidden by the next item; nothing else changes.
-- **`BBTable` keeps ticks by row, not by position.**
-  - It uses `getRowId`, else the row's `id`, else its position; pass `getRowId` if your rows are rebuilt on every render.
-- **The library's CI no longer tests Node 18, which has been end of life since April 2025.**
-  - It tests Node 20, 22 and 24, and `js-cookie` moves from 3.0.5 to 3.0.8, the version the template uses.
-- **New `BBToast`, `BBSkeleton` and `BBEmptyState`.**
-  - Their colours come from new `--toast-*` and `--skeleton-*` settings; the toast can drop its role and show its dismiss text.
-- **Optional settings for readable text colours.**
-  - `--text-color-primary`, `-secondary`, `-accent` and `-grey-light`, button label colours for every state and the navbar title colour; unset, nothing changes, except that `BBButton` no longer assumes a white label.
-- **`BBModal`, `BBTooltip` and `BBButton` work from the keyboard.**
-  - The dialog takes and returns focus, keeps Tab inside and closes on Escape; the help bubble opens on focus and click; `BBButton` takes `ariaLabel` and `ariaDescribedBy`.
-- **`npm run lint` checks more, and the test run no longer skips specs.**
-  - It lints the specs and scripts, type-checks the specs and runs the contrast and token checks; every form field has a spec and a spec that runs no tests fails the run.
-- **The default focus ring is darker, so it shows on the default navbar bar.**
-  - `#3b82f6` becomes `#377ae7`; a project that sets its own `--bb-focus-ring-color` is not affected.
+- TODO
 
 -------------------------------------------------------
 
